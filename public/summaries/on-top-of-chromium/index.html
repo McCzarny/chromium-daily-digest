@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="../assets/daily-digest-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="digest-version" content="2026-11-27T15:17:39.160Z-2026-11-26-30" />
+    <meta name="digest-version" content="2026-11-29T14:04:46.663Z-2026-11-28-30" />
     <title>Chromium Summaries</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -64,6 +64,429 @@
         <a href="./weeklies.html" class="text-green-500 hover:text-green-300 text-lg font-semibold">📅 View Weekly Summaries →</a>
       </div>
       <div id="summaries-container" class="space-y-8">
+        
+        <article id="summary-2026-11-28" data-date="2026-11-28" class="summary-item bg-gray-800 rounded-lg shadow-lg border border-gray-700">
+          <div class="bg-gray-900/50 p-4 rounded-t-lg border-b border-gray-700 flex justify-between items-center">
+            <h2 class="text-2xl font-bold text-white">2026-11-28</h2>
+             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-900/70 border border-sky-700 text-sky-200 text-xs font-medium">Summarized by deepseek-v4.1-flash</span>
+             <a href="./2026-11-28.html" class="text-sky-400 hover:text-sky-300 text-sm flex items-center gap-1">
+              <span>Open Standalone Page</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </a>
+          </div>
+          <div class="p-6">
+            <div class="prose prose-invert max-w-none w-full">
+              <h3 class="text-3xl font-bold text-white mb-6">Chromium Digest: 2026-11-28</h3>
+              
+            <h3 class="text-xl font-semibold text-white mb-2">Overview</h3>
+            <div class="text-gray-300">Reviewed 47 commits spanning browser UI performance, Autofill prediction-pipeline refactoring, base/i18n API additions, content preloading robustness, Performance Manager interface consolidation, and security policy scoping. No commit qualified as a major breaking change to stable embedder-facing public APIs; the three removals of note (ui::GetNextTouchEventId() rename, SiteDataCacheInspector, AutofillManager::OnLoadedServerPredictionsImpl()) are internal or mechanical. Highest-consequence items are the Omnibox layer reduction (<a href="https://github.com/chromium/chromium/commit/c2f85645" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(c2f8564)</a>), the prerender visibility lifetime fix (<a href="https://github.com/chromium/chromium/commit/aebaaa03" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(aebaaa0)</a>), and the additive base/i18n Unicode control/format helper API (<a href="https://github.com/chromium/chromium/commit/b95c368b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(b95c368)</a>). Log range: first commit <a href="https://github.com/chromium/chromium/commit/f59a89fe5d8178e24d1b00b233b259b4425c2297" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(f59a89f)</a>, last commit <a href="https://github.com/chromium/chromium/commit/b95c368b363ebc9ee048efe7743d2b92848f34ff" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(b95c368)</a>.
+              <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Browser UI Performance</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-0-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Omnibox layer reduction</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IconLabelBubbleView::SeparatorView</code> called <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SetPaintToLayer()</code> unconditionally, so each of the ~50 <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IconLabelBubbleView</code> instances held by <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LocationBarView</code> (PageActionView, ContentSettingImageView, LocationIconView, SelectedKeywordView) allocated a hidden <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Layer</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">cc::PictureLayer</code> even though almost none ever shows a separator — ~48–51 wasted layers, 42–52% of all layers in BrowserWidget. The separator layer is now created lazily in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SeparatorView::UpdateOpacity()</code> only when visible. Measured: <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Enter.PresentationTime</code> −11.7%/−5.5%/−6.0% at 2/8/16 windows, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AnimationSmoothness.Show.16windows</code> 87.3%→100%, compositor stages (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DoUpdateLayers</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PullProperties</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateDrawProperties</code>) down 21–28%.
+            
+              <a href="https://github.com/chromium/chromium/commit/c2f85645" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c2f8564)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-0-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Theme-change overrides removed across three browser-UI views</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnThemeChanged()</code> deleted from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AnchoredMessageBubbleView</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SavedTabGroupButton</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PerformanceInterventionButton</code> by passing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::ColorId</code> directly, since <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">views::Label</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ImageButton</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MenuButton</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ToolbarButton</code> already resolve color ids on theme change. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PerformanceInterventionButton</code> now passes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ColorId</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::ImageModel::FromVectorIcon()</code> instead of resolving via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetColorProvider()</code>, with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateIconColor()</code> moved into the constructor and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Show()</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/e4a5032f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(e4a5032)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a9499715" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a949971)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/39f9b43f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(39f9b43)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-blue-900 text-blue-200 border-blue-700 mr-1">Themes</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-0-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Text shaping throughput</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RenderTextHarfBuzz::FindRunBreakingCharacter()</code> created a fresh ICU break iterator for every run; it now walks a single iterator over the whole string and restarts it only when a run begins inside a grapheme. Release LabelPerfTest deltas: short label +5.3%, long sentence +16.2%, bidi +6.1%, Japanese +4.8%.
+            
+              <a href="https://github.com/chromium/chromium/commit/8b9774ca" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(8b9774c)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Fonts</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Autofill</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-1-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prediction application unified into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code></strong> — Autofill AI model handling moves out of <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillAiModelCache</code> into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code> via a new <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillAiModelPredictions::ApplyTo()</code> and an extended <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PredictionContext</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnFieldTypesDetermined()</code> accepting <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Observer::FieldTypeSource::kAutofillAiModel</code>, so cached AI predictions now flow through the shared <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateFormCache()</code>, rationalization, field-type logging, and observer-notification pipeline. A private virtual <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager::OnFieldTypesDeterminedImpl()</code> is introduced; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AndroidAutofillManager</code> stops self-observing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager::Observer</code> and stops overriding <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnFormProcessed()</code> (that logic now runs for both <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ParseFormsAsync()</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ParseFormAsync()</code> — safe, as it only sets a never-reset boolean). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BrowserAutofillManager::OnLoadedServerPredictionsImpl()</code> is folded into the new virtual and removed from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MockAutofillManager</code>; it was already a no-op. Component-internal virtuals only — not a stable public API removal.
+            
+              <a href="https://github.com/chromium/chromium/commit/09a38e48" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(09a38e4)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/55833b06" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(55833b0)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a131a57b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a131a57)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ab1ca647" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ab1ca64)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">AI</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-1-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Change-password filling across multiple and unowned forms</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ChangePasswordFillingHelper</code> previously sent all target fields in a single <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FillChangePasswordForm()</code> call, which returned <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FormData</code> only for the last filled element's form and misreported fields in other <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&lt;form&gt;</code> elements or unowned inputs as unfilled. Fields are now grouped by owning <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PasswordFormManager</code>: single-form pages still fill in one call, while split/unowned fields dispatch one call per owning form and aggregate replies via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::BarrierCallback</code> in canonical field order, marking partial fills as requiring page stabilization.
+            
+              <a href="https://github.com/chromium/chromium/commit/de37d2d5" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(de37d2d)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">PasswordManager</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-1-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Cross-tab copy/paste UKM cleanup</strong> — Removes the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kAutofillAtMemory</code> branch and the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Clipboard.CopyPasteEvent.WithAtMemory</code> UKM event from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CrossTabCopyPasteTracker</code> while keeping <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Clipboard.CopyPasteEvent</code> intact, and drops the unused 60-second promo return value from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnPaste()</code> now that the desktop promo bubble is gone. Relevant only to UKM consumers of the removed event.
+            
+              <a href="https://github.com/chromium/chromium/commit/69f25890" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(69f2589)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Base / I18n Public API</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-2-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-2-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">New additive <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base/i18n</code> Unicode control/format helpers</strong> — Manifest parsing, IPC validation, and PWA file-extension display each duplicated ICU Cc/Cf checks. Adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ContainsUnicodeControlOrFormat(std::string_view)</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">(std::u16string_view)</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ContainsUnicodeControlOrFormatLatin1(base::span&lt;const uint8_t&gt;)</code> (span-typed deliberately so UTF-8 strings cannot be passed accidentally), and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RemoveUnicodeControlAndFormat(std::u16string&amp;)</code>, which substitutes U+FFFD for unpaired surrogates during sanitization so removing an intervening character cannot coalesce split surrogates. A Blink adapter <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">unicode::ContainsUnicodeControlOrFormat(const String&amp;)</code> dispatches 8-bit strings to the Latin-1 overload. Call sites migrated in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">manifest_invariants.cc</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">manifest_parser.cc</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">web_app_utils.cc::TransformFileExtensionsForDisplay</code>; Blink DEPS rules updated to drop ICU <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">uchar.h</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">utf16.h</code>. Purely additive — new <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base</code> API, nothing removed.
+            
+              <a href="https://github.com/chromium/chromium/commit/b95c368b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b95c368)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Base</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">I18n</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Networking & Preloading</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-3-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prerender visibility-change lifetime fix</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrerenderHostRegistry::OnVisibilityChanged()</code> started pending prerenders synchronously while <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WebContents</code> was still notifying the visibility change; because starting a navigation can synchronously run arbitrary code that destroys objects the caller still uses, the start is now posted as a non-nestable task that re-checks state on run, with repeated visibility changes posting at most one task. Also removes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK</code> in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CreateAndStartHost()</code> that could legitimately find an older pending host at the head of the queue under deferred start (crbug.com/590484053).
+            
+              <a href="https://github.com/chromium/chromium/commit/aebaaa03" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(aebaaa0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-3-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prefetch timeout configurability and histogram range fix</strong> — Adds a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TimeDelta prefetch_loader_timeout</code> parameter (default <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">0s</code>, no behavior change by default) to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kPrefetchAheadOfImminentNavigation</code>, taking precedence over <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">use_prefetch_loader_timeout</code> when positive. Separately, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Prefetch.BlockUntilHeadDuration.PerMatchingCandidate.*</code> saturated its 10-second overflow bucket under relaxed timeouts, so <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Prefetch.BlockUntilHeadDuration2.PerMatchingCandidate.*</code> is added via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::UmaHistogramMediumTimes()</code> (1ms–3min) with temporary dual-logging of the legacy histograms.
+            
+              <a href="https://github.com/chromium/chromium/commit/9534c582" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9534c58)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/3d389d09" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(3d389d0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-3-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold"><code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceCore</code> extracted into its own files</strong> — Pure code move of <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceCore</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchPreCalculatedHeadersKey</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchStartResult</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PreCalculatePrePrefetchHeadersOnUIThread()</code> (un-anonymized and declared in the new header), and the URL-loader-factory testing guards into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">pre_prefetch_service_core.{h,cc}</code> in preparation for <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceOwner/Reference</code>. Explicitly no behavior change.
+            
+              <a href="https://github.com/chromium/chromium/commit/6414221c" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(6414221)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">ui / Events</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-4-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-4-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Unique id moved onto <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Event</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetNextTouchEventId()</code> renamed</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WindowEventDispatcher</code> tracked the dispatched held event with a raw pointer that could dangle and identified it by address comparison; the unique id now lives on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Event</code> (moved up from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TouchEvent</code>) and held-event tracking uses <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">dispatching_held_event_id_</code> (0 = none, with a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK_EQ</code>). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::GetNextTouchEventId()</code> is renamed to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::GetNextEventId()</code> across ~15 call sites (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PassthroughTouchEventQueue</code>, mac/iOS input builders, devtools <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">input_handler.cc</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TouchEmulatorImpl</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyntheticWebTouchEvent</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MotionEventAndroid</code>, test utils); the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">unique_touch_event_id</code> field name and all existing users are unchanged. Mechanical rename of a low-level event utility, not a documented embedder API — but downstream callers need a one-line rename.
+            
+              <a href="https://github.com/chromium/chromium/commit/9e9bef4d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9e9bef4)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Compositor</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Performance Manager</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-5-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-5-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold"><code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheInspector</code> merged into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code></strong> — Both <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code> implementations also implemented <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheInspector</code> and self-registered into a second factory map that always mirrored the cache map. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataCacheName()</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetAllInMemoryOrigins()</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataStoreSize()</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataForOrigin()</code> (plus the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DataStoreSizeCallback</code> alias) move onto <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code> as pure virtuals; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">site_data_cache_inspector.h</code> is deleted, the inspector map and self-registration are removed, and caches no longer need their browser-context ID. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NonRecordingSiteDataCache</code> now takes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">raw_ref&lt;SiteDataCache&gt;</code> instead of a 3-arg constructor. Consumers migrated: discards WebUI (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataCacheForBrowserContext()</code> replaces <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetInspectorForBrowserContext(...)-&gt;GetDataCache()</code>), facade tests, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MockDataCache</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LenientMockSiteDataCacheImpl</code>. Component-internal interface, not embedder-facing.
+            
+              <a href="https://github.com/chromium/chromium/commit/050ae732" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(050ae73)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-green-900 text-green-200 border-green-700 mr-1">Storage</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-5-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-5-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Dead site-data test support deleted</strong> — Removes the unused <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataTestHarness</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">test_support/site_data_utils.{h,cc}</code>, plus <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheFacadeFactory::EnableForTesting()</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DisassociateForTesting()</code>, whose only consumer was that harness. Matters only to downstream test code still depending on these helpers.
+            
+              <a href="https://github.com/chromium/chromium/commit/4ea2b624" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4ea2b62)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Security & Policy</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-6-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-6-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">File System Access blocklist scoped to exclude build tools</strong> — Removes the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">*/.mvn</code> write-block suffix rule (added in crrev.com/c/8668859) and its tests. Per <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">blocklist_policy.md</code>, the blocklist targets OS/browser directories, user-profile configuration, ambient file-manager triggers, and widely used VCS metadata; build tools and package managers (Maven, Cargo, MSBuild) act only when a user opens a project in an IDE (where per-workspace trust belongs) or explicitly builds, so enumerating them caused unnecessary breakage for web-based IDEs. An intentional policy relaxation, not an API surface change.
+            
+              <a href="https://github.com/chromium/chromium/commit/fd170a0f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(fd170a0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-green-900 text-green-200 border-green-700 mr-1">Storage</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Privacy</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-6-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-6-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Security documentation and vuln-repro tooling updated</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">autofill-across-iframes.md</code> clarified to stop AI-generated misreadings of the cross-origin iframe autofill security model (a follow-up links it from SECURITY.md). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">security-for-agents.md</code> replaces full Debug builds (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">is_debug=true</code>) with a DCHECK build (Release + <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">v8_dcheck_always_on=true</code>) for V8 assertion reproduction and states <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">is_debug=true</code> is unsupported; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">vuln-report-check</code> now accepts <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&quot;dcheck&quot;</code> and rejects <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&quot;debug&quot;</code> with guidance.
+            
+              <a href="https://github.com/chromium/chromium/commit/bef3f701" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(bef3f70)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/dcba5b9c" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(dcba5b9)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">macOS Fixes</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-7-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-7-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Long-press-for-definition in iframes on retina screens</strong> — Fixes <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LookUpDictionaryOverlayAtPoint()</code> in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">render_widget_host_view_mac.mm</code> for the iframe-on-retina case and applies the same correction to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyncGetCharacterIndexAtPoint()</code> (not known to be reachable in practice, but exercised by tests). Adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">site_per_process_mac_browsertest.mm</code> coverage and extends <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">content/public/test/text_input_test_utils_mac.mm</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/4de1f61f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4de1f61)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-rose-900 text-rose-200 border-rose-700 mr-1">macOS</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Testing & Infrastructure</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-8-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">OOPIF popup hit-test wait adopted in interactive UI test</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PopupBaseViewInteractiveUiTest</code> forwarded a space key to a cross-site <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&lt;select&gt;</code> immediately after navigation, but the OOPIF renderer drops input while its commits are still deferred post-load, so the popup never opened and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ShowPopupWidgetWaiter</code> timed out (26/30 failures on linux-arm64-wayland-rel-fyi). Now waits for subframe hit-test data per <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">content/public/test/README.md</code>; 50/50 and 99/99 runs pass. A pattern worth adopting in embedder UI tests.
+            
+              <a href="https://github.com/chromium/chromium/commit/02a92ba9" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(02a92ba)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-8-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Widespread flakiness suppressions</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">external/wpt/encoding/unsupported-labels.window.html</code> marked <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">[ Crash Pass ]</code> on Debug Linux; WebDriver <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">set_window_rect/user_prompts.py</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">perform_actions/key_events.py</code> suppressed on Debug Linux (up to 693s and 1150s timeouts); <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GWSAbandonedPageLoadMetricsObserverBrowserTest.SearchTabHiddenMultipleTimes</code> disabled on Win (366 flaky + 15 failed of 9385) and its sibling <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NonSRPRedirectToSRP_Hidden</code> disabled on Win (1556 flaky + 23 failed of 9386, 39–50/50 builds across M156–M159, failing with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TabWasHiddenLaterShown</code> vs <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TabWasHiddenStaysHidden</code> histogram mismatch). Relevant if you gate on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome/browser/page_load_metrics</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/4ea669dd" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4ea669d)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/01c50f9d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(01c50f9)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/489500e7" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(489500e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ad59a468" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ad59a46)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ad217e4d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ad217e4)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-8-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">fuzztest roll with AI-generated BUILD.gn fix</strong> — Upstream FuzzTest added signal-safe stderr logging and split <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">centipede/runner_utils.{cc,h}</code> across <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">framework_shared</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">centipede</code>. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">third_party/fuzztest/BUILD.gn</code> now adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">src/common/logging.cc</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">source_set(&quot;common&quot;)</code> (resolving undefined <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WriteSignalSafeStderr</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyncSignalSafeStderr</code> across 31 targets) and, under <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">use_centipede</code>, swaps the deleted <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">runner_utils</code> for <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">engine_flag_helper</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">framework_shared/internal/sancov_utils</code>. Explicitly labeled AI-generated — review as normal.
+            
+              <a href="https://github.com/chromium/chromium/commit/c0e37f8e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c0e37f8)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Build</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Infra</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Out-of-Scope Platforms</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-9-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-9-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Linux, ChromeOS, iOS, Android and renderer work (excluded from primary scope)</strong> — Linux: the launcher wrapper drops <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">exec -a &quot;$0&quot;</code> so in-browser restarts (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome://restart</code>, about:flags, post-update relaunches) exec the real binary instead of re-running the wrapper and chaining two extra <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">cat</code> sanitization processes each time, plus a new libICE/libSM <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">dlopen</code> wrapper and XSMP <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SessionManagerClientLinux</code> with no production callers yet. ChromeOS/Ash: Enterprise Isolated Mode attestation <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK</code> crash and pending-task use-after-free fixed. iOS: Gemini container zero-state detent recalculated after keyboard dismissal; Crashpad extra-memory test re-enabled. Android: <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">KNOWN_SCREEN_READER_SERVICE_IDS</code> → <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GOOGLE_TALKBACK_SERVICE_ID</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">V8Flag_shrink_string_table</code> added to the WebView allowlist. Renderer: XHR/EventSource state re-validated after synchronous listeners, and the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BytesConsumer</code> two-phase read contract is now enforced with CHECKs.
+            
+              <a href="https://github.com/chromium/chromium/commit/2cfa704a" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(2cfa704)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/37e758d9" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(37e758d)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b9ff831f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b9ff831)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/5fc0993e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(5fc0993)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ebf8d215" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ebf8d21)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/87db3c54" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(87db3c5)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/86e67613" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(86e6761)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a3ac01ea" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a3ac01e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/09407d20" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(09407d2)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b38c530f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b38c530)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/377c55ee" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(377c55e)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-blue-900 text-blue-200 border-blue-700 mr-1">Linux</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-emerald-900 text-emerald-200 border-emerald-700 mr-1">ChromeOS</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-9-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-9-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Low-impact policy, sync, and translation churn</strong> — The user-policy signin browsertest waits on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetHostedDomain()</code> instead of the deprecated <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AccountInfo::IsValid()</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">components/sync</code>'s <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kFieldNumberToType</code> is rebuilt with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::MakeFixedFlatMap</code> and a projection; the remaining commits are XTBs regeneration from .GRDs across <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ash</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome/app/resources</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">components/strings</code>, and iOS/Android string bundles, plus removal of a stale strict <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">[ Failure ]</code> iOS expectation.
+            
+              <a href="https://github.com/chromium/chromium/commit/f59a89fe" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(f59a89f)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/9cd81ead" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9cd81ea)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/9b2a7421" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9b2a742)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b1102f40" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b1102f4)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/7c47608d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(7c47608)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a4234545" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a423454)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/41add1e1" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(41add1e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/1f9ba907" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(1f9ba90)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/0fcbac3e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(0fcbac3)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-slate-700 text-slate-200 border-slate-500 mr-1">Policy</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-cyan-900 text-cyan-200 border-cyan-700 mr-1">Sync</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">I18n</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+          
+            </div>
+          </div>
+        </article>
         
         <article id="summary-2026-11-26" data-date="2026-11-26" class="summary-item bg-gray-800 rounded-lg shadow-lg border border-gray-700">
           <div class="bg-gray-900/50 p-4 rounded-t-lg border-b border-gray-700 flex justify-between items-center">
@@ -11659,250 +12082,6 @@
               <a href="https://github.com/chromium/chromium/commit/30dc3b37357c" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(30dc3b3)</a>
             
             <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Payments</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-          
-            </div>
-          </div>
-        </article>
-        
-        <article id="summary-2026-10-25" data-date="2026-10-25" class="summary-item bg-gray-800 rounded-lg shadow-lg border border-gray-700">
-          <div class="bg-gray-900/50 p-4 rounded-t-lg border-b border-gray-700 flex justify-between items-center">
-            <h2 class="text-2xl font-bold text-white">2026-10-25</h2>
-             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-900/70 border border-sky-700 text-sky-200 text-xs font-medium">Summarized by deepseek-v4.1-flash</span>
-             <a href="./2026-10-25.html" class="text-sky-400 hover:text-sky-300 text-sm flex items-center gap-1">
-              <span>Open Standalone Page</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-              </svg>
-            </a>
-          </div>
-          <div class="p-6">
-            <div class="prose prose-invert max-w-none w-full">
-              <h3 class="text-3xl font-bold text-white mb-6">Chromium Digest: 2026-10-25</h3>
-              
-            <h3 class="text-xl font-semibold text-white mb-2">Overview</h3>
-            <div class="text-gray-300">This digest covers 27 commits between <a href="https://github.com/chromium/chromium/commit/c71b0c8f4d4218ec0c3c380b1bb81d1eb63ab404" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(c71b0c8)</a> and <a href="https://github.com/chromium/chromium/commit/231082cd7aaa69d1def498bbefc14f34cdd4e654" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(231082c)</a> (~main@{#<a href="https://github.com/chromium/chromium/commit/1726678" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(1726678)</a>} .. main@{#<a href="https://github.com/chromium/chromium/commit/1726572" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(1726572)</a>}). The majority were iOS/Android-only test re-enables, field-trial config edits, and mechanical refactors outside the scope of desktop (Windows/macOS) embedders. After filtering, the notable changes concern Safe Browsing navigation-priority plumbing, new content-layer site sharding support, WebAudio/media fixes, discard-driven fast shutdown, Autofill IBAN regex patterns, an experimental Smart Card API addition, and test-infrastructure tuning. No confirmed MAJOR breaking changes to stable public APIs were found; the WebAudioBus::ChannelData spanification is a source-level type change for a Blink public header but falls under the span-migration guidance and is not treated as breaking here.
-              <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Security & Navigation</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-0-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-0-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            Safe Browsing check replies for <strong class="text-red-400 font-bold">synchronous, non-prefetch navigation hash-database lookups</strong> can now be posted on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BrowserTaskType::kNavigationNetworkResponse</code> instead of the congested default UI queue, so navigations deferred in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WillProcessResponse</code> waiting on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">sync_sb_checker_</code> are no longer starved. Plumbed via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Client::GetCustomCallbackTaskRunner()</code> through <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DatabaseManagerMechanism</code> into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SBDatabase::GetStoresMatchingFullHash</code>; async checks, real-time checks, and prefetch requests stay on the default queue. Gated behind <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">safe_browsing::kPrioritizeSafeBrowsingNavigationCallbacks</code>; Android's remote database manager follows separately.
-            
-              <a href="https://github.com/chromium/chromium/commit/112bbb5b2e4020564cfc3f70a5150bb94cbbb953" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(112bbb5)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
-          </li>
-        
-          <li id="update-2026-10-25-0-1" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-0-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Site scoping change for error pages when shards are configured:</strong> with shards enabled, error pages for blocked renderer-initiated requests commit in the destination's process (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NavigationRequest::ComputeErrorPageProcess()</code>) rather than the current one, so a process never hosts content from another shard. Default configuration (no shards) is unchanged.
-            
-              <a href="https://github.com/chromium/chromium/commit/bfa7a4c54fa17c27054c8c0f5e75b7d3fc1914cd" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(bfa7a4c)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Content API & Multi-Process Architecture</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-1-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-1-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">New embedder-facing sharding support for default SiteInstances</strong> (WebView Site Sharding): adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteShard</code> (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kDefault</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kEmbedderSites</code>), <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BrowserContext::SetSitesForEmbedderShard()</code> (call-once, HTTP(S)-only, CHECK-guarded against default SiteInstanceGroups / single-process / Rust CPSP), <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteInfo::shard()</code> folded into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteInfo</code> equality and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ProcessLock</code> comparison, one default SiteInstance per shard per <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BrowsingInstance</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ProcessLock::SetIsUsed()</code> shard pinning. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RenderProcessHostImpl::IsSuitableHost()</code> and Citadel checks prevent cross-shard process reuse. Purely additive for embedders that never call the new API (shard computation is skipped when no shards exist), but it touches core <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteInfo</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ProcessLock</code> construction signatures — embedders constructing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteInfo</code> by hand must add the shard argument.
-            
-              <a href="https://github.com/chromium/chromium/commit/bfa7a4c54fa17c27054c8c0f5e75b7d3fc1914cd" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(bfa7a4c)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Media & Web Audio</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-2-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-2-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">WebAudio native-sample-rate fix:</strong> <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AudioBus::CreateBusFromInMemoryAudioFile()</code> now honors the documented <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">sample_rate == 0.0f</code> contract by decoding at the file's native rate instead of passing 0.0f into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TryCreateBySampleRateConverting()</code> (which previously divided by zero and returned a 0-frame bus). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TryCreateBySampleRateConverting()</code> now validates the target rate and returns <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">nullptr</code> for invalid/negative values. Alongside this, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">blink::WebAudioBus::ChannelData()</code> changed from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">float* ChannelData(unsigned)</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::span&lt;float&gt;</code> (with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK_LT</code> bounds enforcement) — a source-level signature change in a Blink public platform header, though a mechanical span migration.
-            
-              <a href="https://github.com/chromium/chromium/commit/d2aed4cd689a077e090541011d4e1c3a10757310" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(d2aed4c)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Media</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span></div>
-          </li>
-        
-          <li id="update-2026-10-25-2-1" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-2-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Rust demuxer metadata parsing enabled:</strong> turns on symphonia's <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">all-meta</code> feature so container readers (MP3/ID3v2) parse embedded metadata tags during probing and demuxing; only generated <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BUILD.gn</code> feature flags change. Separately, Media Router upgraded remaining Remote Playback codec <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DCHECK</code>s in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MediaRouterUI</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MediaRouteStarter</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK</code>, enforcing the existing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MediaNotificationService</code> codec-filter precondition (crash instead of silent bad state on violated invariants).
-            
-              <a href="https://github.com/chromium/chromium/commit/592e07e32064c61fceaea97e3651679aac35a127" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(592e07e)</a>
-            
-              <a href="https://github.com/chromium/chromium/commit/2144f13e108a56f14a136df3380464b38d7d2ffa" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(2144f13)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Media</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Browser Lifecycle & Performance</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-3-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-3-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Discarded-frame Stage 2 shutdown now ignores workers:</strong> <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RenderFrameHostImpl::DiscardFrame()</code>'s reply callback passes <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ignore_workers=true</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FastShutdownIfPossible()</code>, matching <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DiscardedRFHProcessHelper::ShutdownIfPossible()</code>, so a discarded renderer holding worker refs can still be reclaimed. Tests were moved from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IncrementWorkerRefCount()</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IncrementPendingReuseRefCount()</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MockRenderProcessHost::FastShutdownIfPossible()</code> now respects <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ignore_workers</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FastShutdownExitObserver</code> was refactored onto <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::ScopedObservation</code>.
-            
-              <a href="https://github.com/chromium/chromium/commit/2c4a1579194fdb22507f58689df77892c3107c98" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(2c4a157)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Autofill & Payments</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-4-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-4-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">IBAN form-detection patterns rolled and corrected:</strong> rolls <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">components/autofill/.../internal_resources</code> to pick up new IT/FR/ES/PL <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IBAN_VALUE</code> patterns (only consumed by <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">enable_src_internal</code> Google Chrome builds, gated by <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillEnableExpandIbanRegexPattern</code>), and fixes the legacy Spanish pattern which matched plural "número de cuentas" and missed the common singular "Número de cuenta". Expect improved IBAN field classification on localized forms.
-            
-              <a href="https://github.com/chromium/chromium/commit/873d043542525166284187dfd19e0734a35ba92d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(873d043)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Payments</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Web Platform APIs (Experimental) & Build Flags</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-5-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-5-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Experimental <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SmartCardContext.release()</code>:</strong> adds the Blink IDL binding plus a use counter behind the new <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SmartCardContextRelease</code> runtime-enabled feature and matching <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome://flags</code> entry. The method is a stub that always rejects with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NotSupportedError</code> until the implementation lands; no stable-surface change.
-            
-              <a href="https://github.com/chromium/chromium/commit/bd0c800dc9044a0430d3c22cb8da02c5fbaa1ffb" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(bd0c800)</a>
-            
-              <a href="https://github.com/chromium/chromium/commit/ce6c06cc0151c123e9b95b98fbcf618e22f3ca80" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ce6c06c)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Build</span></div>
-          </li>
-        
-          <li id="update-2026-10-25-5-1" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-5-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold"><code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ENABLE_SMART_CARD</code> raw define converted to a buildflag</strong> in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">//third_party/blink/public:buildflags</code> (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BUILDFLAG(ENABLE_SMART_CARD)</code>), with consumers in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">//content/browser</code> DevTools and isolated-web-app entitlement tests migrated. Fixes the define never reaching <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">isolated_web_app_entitlements_browsertest.cc</code>; out-of-tree build files still using <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">#ifdef ENABLE_SMART_CARD</code> will silently compile the code out.
-            
-              <a href="https://github.com/chromium/chromium/commit/c61e20006d744945e9ccabff7bde8f8b709770e2" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c61e200)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Build</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Testing & Infrastructure</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-6-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-6-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Field-trial test config reshaped:</strong> translate studies <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TranslateShortTextStaticContext</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TranslateAsyncDomTranslator</code> were consolidated into a single <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TranslateElementFeatures</code> study exercising <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TranslateElementExperimentFeatures</code> (ef=ests,eadt), and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SimplifiedHindiModel</code> was dropped from the config — affecting only <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">fieldtrial_testing_config.json</code>, not shipped behavior.
-            
-              <a href="https://github.com/chromium/chromium/commit/b40840e2087b89c94b2d4cb650e8854d15fa4de3" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b40840e)</a>
-            
-              <a href="https://github.com/chromium/chromium/commit/445ead6e8b51c7a688ad7c10b2e8d25679e4c9a5" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(445ead6)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Infra</span></div>
-          </li>
-        
-          <li id="update-2026-10-25-6-1" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-6-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <strong class="text-red-400 font-bold">Android browser-test runtime trimming:</strong> adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">android.phone.android_browsertests.filter</code> excluding the two tablet-only side-panel suites on phone CQ/CI builders (removing ~95 no-op Activity launches), and aligns <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AndroidBrowserTest</code> with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">InProcessBrowserTest</code> by disabling search preconnect/prewarm, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kRestartNetworkServiceUnsandboxedForFailedLaunch</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kTransientKeepAlivePolicy</code>, and IPH features by default. Test-only behavior; embedded test harnesses relying on those defaults must enable them explicitly.
-            
-              <a href="https://github.com/chromium/chromium/commit/5009d5366024017a38adc6f9769952d2a9b057f6" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(5009d53)</a>
-            
-              <a href="https://github.com/chromium/chromium/commit/231082cd7aaa69d1def498bbefc14f34cdd4e654" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(231082c)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-yellow-900 text-yellow-200 border-yellow-700 mr-1">Android</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
-          </li>
-        
-      </ul>
-    </div>
-  
-    <div>
-      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Blink Rendering Fixes (informational)</h3>
-      <ul class="list-disc list-inside space-y-3">
-        
-          <li id="update-2026-10-25-7-0" class="text-gray-300 group relative">
-            <button onclick="copyUpdateLink('update-2026-10-25-7-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-              </svg>
-            </button>
-            <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">::first-letter</code> no longer skews paragraph boundaries in white-space-preserving text: <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">StartOfParagraphAlgorithm()</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">EndOfParagraphAlgorithm()</code> now convert between DOM offsets and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LayoutTextFragment</code> fragment indices instead of using DOM offsets directly, and a test expectation that recorded the wrong <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">EndOfParagraph()</code> result was corrected. Also, the GC-deferred <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CalculationValue</code> handle-decrement change in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">~Length()</code> was reverted after a crash regression, restoring the original <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">length.cc</code> behavior.
-            
-              <a href="https://github.com/chromium/chromium/commit/c71b0c8f4d4218ec0c3c380b1bb81d1eb63ab404" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c71b0c8)</a>
-            
-              <a href="https://github.com/chromium/chromium/commit/600f90bfbf9a88af512bfb20918ae9cb068e1d1e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(600f90b)</a>
-            
-            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
           </li>
         
       </ul>

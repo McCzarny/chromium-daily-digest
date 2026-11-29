@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="../assets/daily-digest-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="summary-model" content="deepseek-v4.1-flash" />
+    <title>Chromium Summary | 2026-11-28</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .prose code::before, .prose code::after { content: '' !important; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 font-sans">
+    <header class="bg-gray-800 shadow-md">
+      <div class="container mx-auto px-4 py-4">
+        <div class="flex items-center space-x-3">
+          <img src="../assets/daily-digest-logo.svg" alt="Chromium Daily Digest Logo" class="h-8 w-8" />
+          <div>
+            <h1 class="text-2xl font-bold text-white tracking-tight">Chromium Changes Summarizer</h1>
+            <p class="text-gray-400">Summary for 2026-11-28 on branch 'main'</p>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="container mx-auto px-4 py-8">
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+        <div class="prose prose-invert max-w-none w-full">
+          <h2 class="text-3xl font-bold text-white mb-6">Chromium Digest: 2026-11-28</h2>
+          <div class="bg-gray-800 p-4 rounded-lg mb-6 shadow-inner border border-gray-700">
+            <h3 class="text-xl font-semibold text-white mb-2">Overview</h3>
+            <div class="text-gray-300">Reviewed 47 commits spanning browser UI performance, Autofill prediction-pipeline refactoring, base/i18n API additions, content preloading robustness, Performance Manager interface consolidation, and security policy scoping. No commit qualified as a major breaking change to stable embedder-facing public APIs; the three removals of note (ui::GetNextTouchEventId() rename, SiteDataCacheInspector, AutofillManager::OnLoadedServerPredictionsImpl()) are internal or mechanical. Highest-consequence items are the Omnibox layer reduction (<a href="https://github.com/chromium/chromium/commit/c2f85645" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(c2f8564)</a>), the prerender visibility lifetime fix (<a href="https://github.com/chromium/chromium/commit/aebaaa03" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(aebaaa0)</a>), and the additive base/i18n Unicode control/format helper API (<a href="https://github.com/chromium/chromium/commit/b95c368b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(b95c368)</a>). Log range: first commit <a href="https://github.com/chromium/chromium/commit/f59a89fe5d8178e24d1b00b233b259b4425c2297" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(f59a89f)</a>, last commit <a href="https://github.com/chromium/chromium/commit/b95c368b363ebc9ee048efe7743d2b92848f34ff" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 font-mono">(b95c368)</a>.</div>
+          </div>
+          
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Browser UI Performance</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-0-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Omnibox layer reduction</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IconLabelBubbleView::SeparatorView</code> called <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SetPaintToLayer()</code> unconditionally, so each of the ~50 <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">IconLabelBubbleView</code> instances held by <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LocationBarView</code> (PageActionView, ContentSettingImageView, LocationIconView, SelectedKeywordView) allocated a hidden <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Layer</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">cc::PictureLayer</code> even though almost none ever shows a separator — ~48–51 wasted layers, 42–52% of all layers in BrowserWidget. The separator layer is now created lazily in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SeparatorView::UpdateOpacity()</code> only when visible. Measured: <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Enter.PresentationTime</code> −11.7%/−5.5%/−6.0% at 2/8/16 windows, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AnimationSmoothness.Show.16windows</code> 87.3%→100%, compositor stages (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DoUpdateLayers</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PullProperties</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateDrawProperties</code>) down 21–28%.
+            
+              <a href="https://github.com/chromium/chromium/commit/c2f85645" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c2f8564)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">Browser</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-0-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Theme-change overrides removed across three browser-UI views</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnThemeChanged()</code> deleted from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AnchoredMessageBubbleView</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SavedTabGroupButton</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PerformanceInterventionButton</code> by passing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::ColorId</code> directly, since <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">views::Label</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ImageButton</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MenuButton</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ToolbarButton</code> already resolve color ids on theme change. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PerformanceInterventionButton</code> now passes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ColorId</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::ImageModel::FromVectorIcon()</code> instead of resolving via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetColorProvider()</code>, with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateIconColor()</code> moved into the constructor and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Show()</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/e4a5032f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(e4a5032)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a9499715" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a949971)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/39f9b43f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(39f9b43)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-blue-900 text-blue-200 border-blue-700 mr-1">Themes</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-0-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-0-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Text shaping throughput</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RenderTextHarfBuzz::FindRunBreakingCharacter()</code> created a fresh ICU break iterator for every run; it now walks a single iterator over the whole string and restarts it only when a run begins inside a grapheme. Release LabelPerfTest deltas: short label +5.3%, long sentence +16.2%, bidi +6.1%, Japanese +4.8%.
+            
+              <a href="https://github.com/chromium/chromium/commit/8b9774ca" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(8b9774c)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Fonts</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Autofill</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-1-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prediction application unified into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code></strong> — Autofill AI model handling moves out of <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillAiModelCache</code> into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code> via a new <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillAiModelPredictions::ApplyTo()</code> and an extended <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PredictionContext</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnFieldTypesDetermined()</code> accepting <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Observer::FieldTypeSource::kAutofillAiModel</code>, so cached AI predictions now flow through the shared <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">UpdateFormCache()</code>, rationalization, field-type logging, and observer-notification pipeline. A private virtual <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager::OnFieldTypesDeterminedImpl()</code> is introduced; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AndroidAutofillManager</code> stops self-observing <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager::Observer</code> and stops overriding <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnFormProcessed()</code> (that logic now runs for both <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ParseFormsAsync()</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ParseFormAsync()</code> — safe, as it only sets a never-reset boolean). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BrowserAutofillManager::OnLoadedServerPredictionsImpl()</code> is folded into the new virtual and removed from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AutofillManager</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MockAutofillManager</code>; it was already a no-op. Component-internal virtuals only — not a stable public API removal.
+            
+              <a href="https://github.com/chromium/chromium/commit/09a38e48" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(09a38e4)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/55833b06" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(55833b0)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a131a57b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a131a57)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ab1ca647" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ab1ca64)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-red-900 text-red-200 border-red-700 mr-1">AI</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-1-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Change-password filling across multiple and unowned forms</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ChangePasswordFillingHelper</code> previously sent all target fields in a single <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FillChangePasswordForm()</code> call, which returned <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">FormData</code> only for the last filled element's form and misreported fields in other <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&lt;form&gt;</code> elements or unowned inputs as unfilled. Fields are now grouped by owning <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PasswordFormManager</code>: single-form pages still fill in one call, while split/unowned fields dispatch one call per owning form and aggregate replies via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::BarrierCallback</code> in canonical field order, marking partial fills as requiring page stabilization.
+            
+              <a href="https://github.com/chromium/chromium/commit/de37d2d5" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(de37d2d)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">PasswordManager</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-1-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-1-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Cross-tab copy/paste UKM cleanup</strong> — Removes the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kAutofillAtMemory</code> branch and the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Clipboard.CopyPasteEvent.WithAtMemory</code> UKM event from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CrossTabCopyPasteTracker</code> while keeping <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Clipboard.CopyPasteEvent</code> intact, and drops the unused 60-second promo return value from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">OnPaste()</code> now that the desktop promo bubble is gone. Relevant only to UKM consumers of the removed event.
+            
+              <a href="https://github.com/chromium/chromium/commit/69f25890" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(69f2589)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Base / I18n Public API</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-2-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-2-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">New additive <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base/i18n</code> Unicode control/format helpers</strong> — Manifest parsing, IPC validation, and PWA file-extension display each duplicated ICU Cc/Cf checks. Adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ContainsUnicodeControlOrFormat(std::string_view)</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">(std::u16string_view)</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ContainsUnicodeControlOrFormatLatin1(base::span&lt;const uint8_t&gt;)</code> (span-typed deliberately so UTF-8 strings cannot be passed accidentally), and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">RemoveUnicodeControlAndFormat(std::u16string&amp;)</code>, which substitutes U+FFFD for unpaired surrogates during sanitization so removing an intervening character cannot coalesce split surrogates. A Blink adapter <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">unicode::ContainsUnicodeControlOrFormat(const String&amp;)</code> dispatches 8-bit strings to the Latin-1 overload. Call sites migrated in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">manifest_invariants.cc</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">manifest_parser.cc</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">web_app_utils.cc::TransformFileExtensionsForDisplay</code>; Blink DEPS rules updated to drop ICU <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">uchar.h</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">utf16.h</code>. Purely additive — new <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base</code> API, nothing removed.
+            
+              <a href="https://github.com/chromium/chromium/commit/b95c368b" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b95c368)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Base</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">I18n</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Networking & Preloading</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-3-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prerender visibility-change lifetime fix</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrerenderHostRegistry::OnVisibilityChanged()</code> started pending prerenders synchronously while <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WebContents</code> was still notifying the visibility change; because starting a navigation can synchronously run arbitrary code that destroys objects the caller still uses, the start is now posted as a non-nestable task that re-checks state on run, with repeated visibility changes posting at most one task. Also removes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK</code> in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CreateAndStartHost()</code> that could legitimately find an older pending host at the head of the queue under deferred start (crbug.com/590484053).
+            
+              <a href="https://github.com/chromium/chromium/commit/aebaaa03" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(aebaaa0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-3-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Prefetch timeout configurability and histogram range fix</strong> — Adds a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TimeDelta prefetch_loader_timeout</code> parameter (default <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">0s</code>, no behavior change by default) to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kPrefetchAheadOfImminentNavigation</code>, taking precedence over <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">use_prefetch_loader_timeout</code> when positive. Separately, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Prefetch.BlockUntilHeadDuration.PerMatchingCandidate.*</code> saturated its 10-second overflow bucket under relaxed timeouts, so <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">Prefetch.BlockUntilHeadDuration2.PerMatchingCandidate.*</code> is added via <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::UmaHistogramMediumTimes()</code> (1ms–3min) with temporary dual-logging of the legacy histograms.
+            
+              <a href="https://github.com/chromium/chromium/commit/9534c582" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9534c58)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/3d389d09" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(3d389d0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Navigation</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-3-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-3-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold"><code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceCore</code> extracted into its own files</strong> — Pure code move of <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceCore</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchPreCalculatedHeadersKey</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchStartResult</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PreCalculatePrePrefetchHeadersOnUIThread()</code> (un-anonymized and declared in the new header), and the URL-loader-factory testing guards into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">pre_prefetch_service_core.{h,cc}</code> in preparation for <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PrePrefetchServiceOwner/Reference</code>. Explicitly no behavior change.
+            
+              <a href="https://github.com/chromium/chromium/commit/6414221c" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(6414221)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Network</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">ui / Events</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-4-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-4-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Unique id moved onto <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Event</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetNextTouchEventId()</code> renamed</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WindowEventDispatcher</code> tracked the dispatched held event with a raw pointer that could dangle and identified it by address comparison; the unique id now lives on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::Event</code> (moved up from <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TouchEvent</code>) and held-event tracking uses <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">dispatching_held_event_id_</code> (0 = none, with a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK_EQ</code>). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::GetNextTouchEventId()</code> is renamed to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ui::GetNextEventId()</code> across ~15 call sites (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PassthroughTouchEventQueue</code>, mac/iOS input builders, devtools <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">input_handler.cc</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TouchEmulatorImpl</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyntheticWebTouchEvent</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MotionEventAndroid</code>, test utils); the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">unique_touch_event_id</code> field name and all existing users are unchanged. Mechanical rename of a low-level event utility, not a documented embedder API — but downstream callers need a one-line rename.
+            
+              <a href="https://github.com/chromium/chromium/commit/9e9bef4d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9e9bef4)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-sky-900 text-sky-200 border-sky-700 mr-1">Compositor</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Performance Manager</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-5-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-5-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold"><code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheInspector</code> merged into <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code></strong> — Both <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code> implementations also implemented <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheInspector</code> and self-registered into a second factory map that always mirrored the cache map. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataCacheName()</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetAllInMemoryOrigins()</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataStoreSize()</code>, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataForOrigin()</code> (plus the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DataStoreSizeCallback</code> alias) move onto <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCache</code> as pure virtuals; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">site_data_cache_inspector.h</code> is deleted, the inspector map and self-registration are removed, and caches no longer need their browser-context ID. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NonRecordingSiteDataCache</code> now takes a <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">raw_ref&lt;SiteDataCache&gt;</code> instead of a 3-arg constructor. Consumers migrated: discards WebUI (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetDataCacheForBrowserContext()</code> replaces <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetInspectorForBrowserContext(...)-&gt;GetDataCache()</code>), facade tests, and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">MockDataCache</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LenientMockSiteDataCacheImpl</code>. Component-internal interface, not embedder-facing.
+            
+              <a href="https://github.com/chromium/chromium/commit/050ae732" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(050ae73)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-green-900 text-green-200 border-green-700 mr-1">Storage</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-5-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-5-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Dead site-data test support deleted</strong> — Removes the unused <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataTestHarness</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">test_support/site_data_utils.{h,cc}</code>, plus <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SiteDataCacheFacadeFactory::EnableForTesting()</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">DisassociateForTesting()</code>, whose only consumer was that harness. Matters only to downstream test code still depending on these helpers.
+            
+              <a href="https://github.com/chromium/chromium/commit/4ea2b624" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4ea2b62)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Security & Policy</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-6-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-6-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">File System Access blocklist scoped to exclude build tools</strong> — Removes the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">*/.mvn</code> write-block suffix rule (added in crrev.com/c/8668859) and its tests. Per <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">blocklist_policy.md</code>, the blocklist targets OS/browser directories, user-profile configuration, ambient file-manager triggers, and widely used VCS metadata; build tools and package managers (Maven, Cargo, MSBuild) act only when a user opens a project in an IDE (where per-workspace trust belongs) or explicitly builds, so enumerating them caused unnecessary breakage for web-based IDEs. An intentional policy relaxation, not an API surface change.
+            
+              <a href="https://github.com/chromium/chromium/commit/fd170a0f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(fd170a0)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-green-900 text-green-200 border-green-700 mr-1">Storage</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Privacy</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-6-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-6-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Security documentation and vuln-repro tooling updated</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">autofill-across-iframes.md</code> clarified to stop AI-generated misreadings of the cross-origin iframe autofill security model (a follow-up links it from SECURITY.md). <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">security-for-agents.md</code> replaces full Debug builds (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">is_debug=true</code>) with a DCHECK build (Release + <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">v8_dcheck_always_on=true</code>) for V8 assertion reproduction and states <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">is_debug=true</code> is unsupported; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">vuln-report-check</code> now accepts <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&quot;dcheck&quot;</code> and rejects <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&quot;debug&quot;</code> with guidance.
+            
+              <a href="https://github.com/chromium/chromium/commit/bef3f701" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(bef3f70)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/dcba5b9c" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(dcba5b9)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Security</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">macOS Fixes</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-7-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-7-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Long-press-for-definition in iframes on retina screens</strong> — Fixes <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">LookUpDictionaryOverlayAtPoint()</code> in <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">render_widget_host_view_mac.mm</code> for the iframe-on-retina case and applies the same correction to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyncGetCharacterIndexAtPoint()</code> (not known to be reachable in practice, but exercised by tests). Adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">site_per_process_mac_browsertest.mm</code> coverage and extends <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">content/public/test/text_input_test_utils_mac.mm</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/4de1f61f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4de1f61)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-rose-900 text-rose-200 border-rose-700 mr-1">macOS</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Testing & Infrastructure</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-8-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">OOPIF popup hit-test wait adopted in interactive UI test</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">PopupBaseViewInteractiveUiTest</code> forwarded a space key to a cross-site <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">&lt;select&gt;</code> immediately after navigation, but the OOPIF renderer drops input while its commits are still deferred post-load, so the popup never opened and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ShowPopupWidgetWaiter</code> timed out (26/30 failures on linux-arm64-wayland-rel-fyi). Now waits for subframe hit-test data per <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">content/public/test/README.md</code>; 50/50 and 99/99 runs pass. A pattern worth adopting in embedder UI tests.
+            
+              <a href="https://github.com/chromium/chromium/commit/02a92ba9" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(02a92ba)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">UI</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-violet-900 text-violet-200 border-violet-700 mr-1">Autofill</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-8-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Widespread flakiness suppressions</strong> — <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">external/wpt/encoding/unsupported-labels.window.html</code> marked <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">[ Crash Pass ]</code> on Debug Linux; WebDriver <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">set_window_rect/user_prompts.py</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">perform_actions/key_events.py</code> suppressed on Debug Linux (up to 693s and 1150s timeouts); <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GWSAbandonedPageLoadMetricsObserverBrowserTest.SearchTabHiddenMultipleTimes</code> disabled on Win (366 flaky + 15 failed of 9385) and its sibling <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">NonSRPRedirectToSRP_Hidden</code> disabled on Win (1556 flaky + 23 failed of 9386, 39–50/50 builds across M156–M159, failing with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TabWasHiddenLaterShown</code> vs <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">TabWasHiddenStaysHidden</code> histogram mismatch). Relevant if you gate on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome/browser/page_load_metrics</code>.
+            
+              <a href="https://github.com/chromium/chromium/commit/4ea669dd" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(4ea669d)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/01c50f9d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(01c50f9)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/489500e7" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(489500e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ad59a468" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ad59a46)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ad217e4d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ad217e4)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-lime-900 text-lime-200 border-lime-700 mr-1">Performance</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-8-2" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-8-2')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">fuzztest roll with AI-generated BUILD.gn fix</strong> — Upstream FuzzTest added signal-safe stderr logging and split <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">centipede/runner_utils.{cc,h}</code> across <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">framework_shared</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">centipede</code>. <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">third_party/fuzztest/BUILD.gn</code> now adds <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">src/common/logging.cc</code> to <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">source_set(&quot;common&quot;)</code> (resolving undefined <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">WriteSignalSafeStderr</code>/<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SyncSignalSafeStderr</code> across 31 targets) and, under <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">use_centipede</code>, swaps the deleted <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">runner_utils</code> for <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">engine_flag_helper</code> and <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">framework_shared/internal/sancov_utils</code>. Explicitly labeled AI-generated — review as normal.
+            
+              <a href="https://github.com/chromium/chromium/commit/c0e37f8e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(c0e37f8)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Build</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">Testing</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-pink-900 text-pink-200 border-pink-700 mr-1">Infra</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+    <div>
+      <h3 class="text-2xl font-semibold text-sky-400 mt-6 mb-4">Out-of-Scope Platforms</h3>
+      <ul class="list-disc list-inside space-y-3">
+        
+          <li id="update-2026-11-28-9-0" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-9-0')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Linux, ChromeOS, iOS, Android and renderer work (excluded from primary scope)</strong> — Linux: the launcher wrapper drops <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">exec -a &quot;$0&quot;</code> so in-browser restarts (<code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome://restart</code>, about:flags, post-update relaunches) exec the real binary instead of re-running the wrapper and chaining two extra <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">cat</code> sanitization processes each time, plus a new libICE/libSM <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">dlopen</code> wrapper and XSMP <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">SessionManagerClientLinux</code> with no production callers yet. ChromeOS/Ash: Enterprise Isolated Mode attestation <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">CHECK</code> crash and pending-task use-after-free fixed. iOS: Gemini container zero-state detent recalculated after keyboard dismissal; Crashpad extra-memory test re-enabled. Android: <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">KNOWN_SCREEN_READER_SERVICE_IDS</code> → <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GOOGLE_TALKBACK_SERVICE_ID</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">V8Flag_shrink_string_table</code> added to the WebView allowlist. Renderer: XHR/EventSource state re-validated after synchronous listeners, and the <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">BytesConsumer</code> two-phase read contract is now enforced with CHECKs.
+            
+              <a href="https://github.com/chromium/chromium/commit/2cfa704a" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(2cfa704)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/37e758d9" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(37e758d)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b9ff831f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b9ff831)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/5fc0993e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(5fc0993)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/ebf8d215" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(ebf8d21)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/87db3c54" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(87db3c5)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/86e67613" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(86e6761)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a3ac01ea" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a3ac01e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/09407d20" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(09407d2)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b38c530f" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b38c530)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/377c55ee" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(377c55e)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-blue-900 text-blue-200 border-blue-700 mr-1">Linux</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-emerald-900 text-emerald-200 border-emerald-700 mr-1">ChromeOS</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-amber-900 text-amber-200 border-amber-700 mr-1">Blink</span></div>
+          </li>
+        
+          <li id="update-2026-11-28-9-1" class="text-gray-300 group relative">
+            <button onclick="copyUpdateLink('update-2026-11-28-9-1')" class="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-sky-400" title="Copy link to this update">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+              </svg>
+            </button>
+            <strong class="text-red-400 font-bold">Low-impact policy, sync, and translation churn</strong> — The user-policy signin browsertest waits on <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">GetHostedDomain()</code> instead of the deprecated <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">AccountInfo::IsValid()</code>; <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">components/sync</code>'s <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">kFieldNumberToType</code> is rebuilt with <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">base::MakeFixedFlatMap</code> and a projection; the remaining commits are XTBs regeneration from .GRDs across <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">ash</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">chrome/app/resources</code>, <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">components/strings</code>, and iOS/Android string bundles, plus removal of a stale strict <code class="bg-gray-700 text-pink-400 rounded px-2 py-1 text-sm font-mono">[ Failure ]</code> iOS expectation.
+            
+              <a href="https://github.com/chromium/chromium/commit/f59a89fe" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(f59a89f)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/9cd81ead" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9cd81ea)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/9b2a7421" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(9b2a742)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/b1102f40" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(b1102f4)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/7c47608d" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(7c47608)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/a4234545" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(a423454)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/41add1e1" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(41add1e)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/1f9ba907" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(1f9ba90)</a>
+            
+              <a href="https://github.com/chromium/chromium/commit/0fcbac3e" target="_blank" rel="noopener noreferrer" class="text-sky-500 hover:text-sky-300 text-xs ml-2 font-mono">(0fcbac3)</a>
+            
+            <div class="flex flex-wrap items-center gap-1 mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-slate-700 text-slate-200 border-slate-500 mr-1">Policy</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-cyan-900 text-cyan-200 border-cyan-700 mr-1">Sync</span><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium border bg-stone-700 text-stone-200 border-stone-500 mr-1">I18n</span></div>
+          </li>
+        
+      </ul>
+    </div>
+  
+          <details class="mt-12 bg-gray-900/50 rounded-lg p-4 border border-gray-700">
+            <summary class="cursor-pointer text-lg font-semibold text-white hover:text-sky-400">
+              All Commits (211)
+            </summary>
+            <ul class="mt-4 space-y-2 text-sm font-mono">
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ad6fa9b1b851169a2ac9eea4eae597d193bb5e92" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ad6fa9b
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_win_arm64 from 2@1751065 to 2@1752063</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f364c3e7f8521909bc8157f7d96a7b8e94e0fa0a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f364c3e
+        </a>
+        <span class="ml-3 line-through">Roll Chromium Variations from L6hIAByxWXsZzJmTr... to vnJXOicjbhOMpVEU0...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/354c2ed714d1d7989504fe86233ded31e3506eb9" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          354c2ed
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/cba22be200dd523c4372fe5c9c4c6625dfa1d23a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          cba22be
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8e84bb521ed4f25286565b38dbb434b32bbae8dc" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8e84bb5
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8aa94ad7b97c39358dd44965188644bd1809db0c" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8aa94ad
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from sdj3w-wN94NHb1Hl3... to DOvNMFELCrJRd31tF...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/f59a89fe5d8178e24d1b00b233b259b4425c2297" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          f59a89f
+        </a>
+        <span class="ml-3 ">[Policy] Remove AccountInfo::IsValid() in user policy signin test</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/df1d03048d7f0d9823a3a795f534c828a59f8332" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          df1d030
+        </a>
+        <span class="ml-3 line-through">Roll Open Screen from 2cd4f1265833 to f22f6de50d08 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/119ce4b0a7cd8c9b42fb5945b3df37641e0c0be7" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          119ce4b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2fbd383279d7e148714f0d797b91e263b649d260" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2fbd383
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from xRCggj5zicn_l0IWj... to sdj3w-wN94NHb1Hl3...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4687a61492d8cec16871fae82e70fa67c135aa74" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4687a61
+        </a>
+        <span class="ml-3 line-through">Roll libfuzzer from c7ea90fb6110 to d4e508d39abe (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/02a92ba973d6f5bac719ff8bc8f046d5cd795649" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          02a92ba
+        </a>
+        <span class="ml-3 ">[Autofill] Wait for OOPIF hit-test data before sending input</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/924d338a2103ac7db96e840fb7d7bb17e0797663" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          924d338
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Linux from 0a866e01b867 to 430f93ac92ab</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/697eb7d7b86f3982d4ee577722a47cb28e52dac6" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          697eb7d
+        </a>
+        <span class="ml-3 line-through">Roll ios_internal from f98c4f32ffda to be796067523c</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6fd8f92b6e295d8f54d94be6a77e89c904b39fd6" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6fd8f92
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from t1NE4GtrJ0GzX7YZe... to xRCggj5zicn_l0IWj...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/a500bd24b244a5e4361be92d42df06610aa176a5" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          a500bd2
+        </a>
+        <span class="ml-3 line-through">[Frameworks roll] Roll to 1031797954 piper revision</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e684eed52e8608b5284beb6ca9b2b74f098431a8" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e684eed
+        </a>
+        <span class="ml-3 line-through">Roll Open Screen from 73070eadc302 to 2cd4f1265833 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f7ee03b1324dcd48577f88b3009fe833c8a31d42" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f7ee03b
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from 90689e2dacd3 to d5fd405971f5 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/b95c368b363ebc9ee048efe7743d2b92848f34ff" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          b95c368
+        </a>
+        <span class="ml-3 ">Consolidate Unicode control and format helpers in base/i18n</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/82a74a80245297f906c31ccbb2cd6fc8d6b9ec6e" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          82a74a8
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto from 0a866e01b867 to 430f93ac92ab (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/abee4e0ad6841ce2e984a03713a66612dee3dc00" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          abee4e0
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/13cd50651dcc3070cc047e0a86f257a0d149d1c2" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          13cd506
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/216311d27a1a8a71ed412f9c65383a3171a5d033" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          216311d
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Linux PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/220ce46bc7a11d99a8f6394126a8b301c82c6796" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          220ce46
+        </a>
+        <span class="ml-3 line-through">Roll ChromeOS Arm AFDO profile from 160-8169.0-1795404614-benchmark-160.0.8186.0_pre1755623-r1 to 160-8169.0-1795404614-benchmark-160.0.8189.0_pre1756735-r1</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/fbde7f9b7c8f1ae15939fd49bdb189181a2c6760" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          fbde7f9
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 Orderfile from TRdPCqzla4xf8SBgp... to PNYpyjP-CAxvYWNT_...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8b762fee05f653e5e4d869c759084505a34bff40" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8b762fe
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from s3CK_h_LXOhqISTnh... to t1NE4GtrJ0GzX7YZe...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/dbd083d2a6d703f1abc05f62c21aa75b30df2252" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          dbd083d
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Win from f98fd37411f2 to 0a866e01b867</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/9b2a7421a515bf57660ebb0a26d16bc72fdc4010" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          9b2a742
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ecf0e2e07d4df42061bd976565c29352aa27660f" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ecf0e2e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/891991b1ac1e273a68d36d4967ee2d25b0fe1e89" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          891991b
+        </a>
+        <span class="ml-3 line-through">Roll Help App from o56Vy_NagyUUxX4nH... to eB9OGAAmWEJq7mW2D...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b4c7cbf59c3d8c6edf7de6edc997d5cd514bc162" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b4c7cbf
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/15609fc0dcf822c9d93d5387d5714deb9bf86150" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          15609fc
+        </a>
+        <span class="ml-3 line-through">Roll Open Screen from 54d52cc4cce2 to 73070eadc302 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b786e3b7d938c82d9d452ca1cdc0b562ac92907d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b786e3b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win ARM64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6a87c724d61c69f939e4307f8b413db640f08153" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6a87c72
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM Orderfile from E1PfbfrCJvVO9kPj6... to NtKsHu4-80MKB0tjb...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/20c95ef2a80798c55a91217dda50a551a3b73497" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          20c95ef
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/4ea669dde0886acb99ca91e951935b17d03c1aac" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          4ea669d
+        </a>
+        <span class="ml-3 ">🌺 Suppress flaky encoding/unsupported-labels.window.html on Linux Debug</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/9865deaf507152651f9be299a8275a98ae54f891" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          9865dea
+        </a>
+        <span class="ml-3 line-through">Roll ios_internal from 96ba5f021c69 to f98c4f32ffda</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b8dd55735371623188235fc0d0ae32fdba47e7cb" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b8dd557
+        </a>
+        <span class="ml-3 line-through">Roll Open Screen from 7642acff5a52 to 54d52cc4cce2 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/9de5e60f783760cd5c2e4bc032a02e2593eae8c4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          9de5e60
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from 39N_eQP0hclAqekLy... to s3CK_h_LXOhqISTnh...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7bef99d9a8d677aa63b391a7c3f7f50661ce63fa" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7bef99d
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from aqINcw6C85oKStzeS... to StVWb1K-d6g7_FuGX...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/a6d6b685f4d773153e9668c539264050f76229c3" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          a6d6b68
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Linux from f98fd37411f2 to 0a866e01b867</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/df2943ef98f70e8a3ce581d04a3b829e8f250be3" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          df2943e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from AVaNUr0pKBGU4UkuA... to 39N_eQP0hclAqekLy...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/137fabfdefb3c0e3778c3fe9d6ae969c6b778da3" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          137fabf
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_win_x86_64 from 2@1751055 to 2@1752064</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/47d325bf2e0a8d41ba37633ab610ab84d499d538" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          47d325b
+        </a>
+        <span class="ml-3 line-through">Roll compiler-rt from dfcaf3782c0f to d10af25449fd (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/20bae2413dffb784500f739f6b3d56d8b91be4d7" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          20bae24
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_win_x86 from 2@1751035 to 2@1752053</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/b1102f40cf2d4ba9de9c49b9c57c46048250a2c3" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          b1102f4
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/19f79260f0c6b51b222341a09b0ec1e5cd067c98" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          19f7926
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/1a125eb1a69c8b98df25b32cb7eb5dc20e5c4eb6" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          1a125eb
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ece1eb55ddc106911315ee3e83c6ecb99f5bb750" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ece1eb5
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8fa28510410744c884dc1850dc19674a283e271c" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8fa2851
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto from f98fd37411f2 to 0a866e01b867 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2e37a27aeff487c9d64248e9669f3cc04fc81f1b" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2e37a27
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from NcK3ljfIHiYbaTKIf... to aqINcw6C85oKStzeS...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/bef3f701830a38ae3488d9fccb26b9a3bf8b3f02" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          bef3f70
+        </a>
+        <span class="ml-3 ">[Autofill] Clarify cross-origin iframe autofill security doc</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e256b00939264c53162ee99f080f1a7753badda2" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e256b00
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from e729fe78632f to 90689e2dacd3 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/cbf3bad33972f808fc5faefd57a28f14059afa6f" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          cbf3bad
+        </a>
+        <span class="ml-3 line-through">Roll llvm-libc from 150dd464918c to 7fc0017c937b (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/69f258906d89a0f52a18a5806d63057fa72ce92d" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          69f2589
+        </a>
+        <span class="ml-3 ">[Autofill] Simplify CrossTabCopyPasteTracker and remove WithAtMemory UKM</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/fd170a0fe15c15a71ac52da76bddb4a9a6e08e00" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          fd170a0
+        </a>
+        <span class="ml-3 ">FSA: remove */.mvn from sensitive path blocklist</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/ebf8d215c06b143020a472d9c47ac16615d25d92" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          ebf8d21
+        </a>
+        <span class="ml-3 ">ash: Stop login animation throughput reporter if idle on unblock</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4cc033e2534495a62d8d2002c472e9d8005604ef" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4cc033e
+        </a>
+        <span class="ml-3 line-through">Roll Arm AFDO from 160.0.8186.0_pre1755623_rc-r1-merged to 160.0.8189.0_pre1756735_rc-r1-merged</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/3c116ba93742dc9401a8780f4c6546842d984ec0" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          3c116ba
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/1a1cddb38fd0cf4ec4d3883fbebd8d4d0a5ed809" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          1a1cddb
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from ZYiXx01GzLFJfJavj... to AVaNUr0pKBGU4UkuA...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ec42a5641e832f7cfdaf2174cbe62b2a157f9207" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ec42a56
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win ARM64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/3d4ecc50400200a1d2b14c003714cad803f7b587" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          3d4ecc5
+        </a>
+        <span class="ml-3 line-through">Roll V8 from 3cf8db6cd03f to 9172040972f8 (8 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/bb940148c56abb6cc2c63b1b02f0b711d937cff1" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          bb94014
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from 4sJ6j_ABjV-1B4UTZ... to NcK3ljfIHiYbaTKIf...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/0fcbac3e6eb06a9d4bf0c393c32f8fef06496296" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          0fcbac3
+        </a>
+        <span class="ml-3 ">[iOS][Gardening] Remove strict Failure expectation for testOpenCredentialBottomSheetWithSharedPasswordsAndUseKeyboard</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7f64fdfe19aa01d318312b050f3e5a9e66aa07a4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7f64fdf
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from y1QioG-8ljO63gfCE... to ZYiXx01GzLFJfJavj...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/8b9774ca39b17b65f0e1114cde69bc76b49b18a1" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          8b9774c
+        </a>
+        <span class="ml-3 ">gfx: Share one grapheme iterator across runs in RenderText</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/55cef5945f46b3cf68c4ebbccb07631190a59d30" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          55cef59
+        </a>
+        <span class="ml-3 line-through">Roll Media App from vAaTPVm630OPYCRpK... to zEBM2gHd2xDarXBOB...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/fce93fbda545718bc0e701d51d947a1afcc4cd40" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          fce93fb
+        </a>
+        <span class="ml-3 line-through">chromeos/CHROMEOS_LKGM: Automatic uprev to 16903.0.0-1082004.</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/aa0c98cb39a52aa2e246f7af503c5a8ae34d6c5a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          aa0c98c
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from eVrxZmKLW8D9OaSN-... to 4sJ6j_ABjV-1B4UTZ...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6570761c0b06d5192b191f141949e5c90f924c65" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6570761
+        </a>
+        <span class="ml-3 line-through">Updating trunk VERSION from 8190.0 to 8191.0</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/86e676130b1dce977c376b20486eb8a981870ffd" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          86e6761
+        </a>
+        <span class="ml-3 ">ios: Re-enable CPTestTestCase/testCrashWithExtraMemory on devices</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4cc119ea2d522c3ec288e61abeedfca223f1d128" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4cc119e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 Orderfile from pU-WqX3L1IiCGBSS-... to TRdPCqzla4xf8SBgp...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2e0b5b934ff43c586e2f655d3883bb4b56e1eca7" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2e0b5b9
+        </a>
+        <span class="ml-3 line-through">Roll WebRTC from ebfaa7178364 to b2b37fe09462 (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/59493cee4256b3e9c51f60acfb21902afa7bc99f" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          59493ce
+        </a>
+        <span class="ml-3 line-through">[CT] Automatic update from google3</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/b9ff831f6b6a8a1639262300bb1758fab19d3d7a" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          b9ff831
+        </a>
+        <span class="ml-3 ">[Linux] Add an XSMP session manager client</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/37e758d90c4afe6646d15fab3f943f0e8214ea4b" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          37e758d
+        </a>
+        <span class="ml-3 ">[Linux] Add a dlopen() wrapper for the libICE/libSM XSMP client API</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ae57c3ea46517bac7e9564562a27e63fe750b1ab" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ae57c3e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from CjDy8CHR0vgnzl5Us... to y1QioG-8ljO63gfCE...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/c0e37f8e98d6553f1a0f23a49260d930c8f4ec78" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          c0e37f8
+        </a>
+        <span class="ml-3 ">Roll src/third_party/fuzztest/src/ b7ef234c5..45d65d84f (3 commits)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8924a548d9283cf479dddc7b87dd6007074e1755" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8924a54
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2e744e279e26724c5bb15e56d3fb0f49b30bf8e9" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2e744e2
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM Orderfile from Kqcy1VNvYfIjFSRV-... to E1PfbfrCJvVO9kPj6...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8936be814e0898ed28c64558075542d0d90144be" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8936be8
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/1fc0d8a8496083c28bf3116fba4600c14226591d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          1fc0d8a
+        </a>
+        <span class="ml-3 line-through">Roll Boca Receiver App from 83ti_j90os0neWZ3x... to OT7nasbqEV4KAB8nn...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/9e9bef4dcc86d5deb492becaa84215ccfc678405" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          9e9bef4
+        </a>
+        <span class="ml-3 ">Add a unique id to ui::Event and use it for held events</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7cc4381aae3b38305073f7fb779a067d7e3074e0" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7cc4381
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/183cc55f1b8f1153feb7b0252b1d5e11113ee7ed" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          183cc55
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6be883eff7d27506125dd13a4387d719d73a53b9" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6be883e
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from 8eef42fbc579 to e729fe78632f (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d2508f33fb149b6dcb30159fabe5f7aa062ab06b" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d2508f3
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from joZCt53YaulmQOR9u... to CjDy8CHR0vgnzl5Us...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/af1c4316af6595ae4f61af575cfa0a00c07e608d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          af1c431
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from jRNQK-XacWABjeyz_... to eVrxZmKLW8D9OaSN-...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b30c3fa92f5a9ec909062573a833ddba94ea9737" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b30c3fa
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/7c47608de5fb1026514216e2cfbde6ee904d60a6" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          7c47608
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/292271b5f069a1920dbddbf77d61951511e3da74" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          292271b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from 6Ly1MDWD17JUGRlDg... to joZCt53YaulmQOR9u...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/c4b1f8de3f158b4dabef17ef75e58c32d6f114c0" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          c4b1f8d
+        </a>
+        <span class="ml-3 line-through">Roll ios_internal from cc09476ef46b to 96ba5f021c69</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8dcdaf3f5b6bcd42978c74b395a36171c8e3bb8d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8dcdaf3
+        </a>
+        <span class="ml-3 line-through">chromeos/CHROMEOS_LKGM: Automatic uprev to 16903.0.0-1082002.</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/0ac482e0a25b4254dc5412cadc931b6c556484a4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          0ac482e
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_linux64 from 2@1751007 to 2@1752016</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/185b40b4e2f64714d445c0992ef113d739fd6f92" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          185b40b
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_mac_arm64 from 2@1751043 to 2@1752005</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/64cd66f96702b302a6dc5603e58d52bf7b5e15a5" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          64cd66f
+        </a>
+        <span class="ml-3 line-through">Roll Updater chromium_mac_amd64 from 2@1751063 to 2@1752010</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/44de502460558dfb607c2a8054500cdc0e4607ad" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          44de502
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from RqibbZDHqX9Sx1c_m... to jRNQK-XacWABjeyz_...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/42b98f5b93edb6459b47ab48c819ddcfc45acded" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          42b98f5
+        </a>
+        <span class="ml-3 line-through">Roll Enterprise Companion chromium_win_x86_64 from q8SaXDeqTobX-uJA2... to QaLGUB3e9x-WWb4YE...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e1dbd79ab3ff2621fa1019c602a9e93fb1cb7c92" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e1dbd79
+        </a>
+        <span class="ml-3 line-through">Roll Enterprise Companion chromium_win_x86 from LGIw_TxBUC-7FffCY... to hNbcn7VqOLUxuqAxs...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b1562e23cf9469a4320e70b0aa1d13ecff111a65" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b1562e2
+        </a>
+        <span class="ml-3 line-through">Roll Enterprise Companion chromium_linux64 from uszF8tVmulodTaXaf... to gfa_ZhX45GYdUbv2a...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8e56992a754f4a384f705221841552885e544d6a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8e56992
+        </a>
+        <span class="ml-3 line-through">Roll Enterprise Companion chromium_mac_arm64 from IsWXDCiD-hziG68C9... to 6Pw_uHNGAPuFZyy5b...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/c5350ee119a5630f6c6f979f695a22dbbf46196f" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          c5350ee
+        </a>
+        <span class="ml-3 line-through">Roll Enterprise Companion chromium_mac_amd64 from NuNoIBXSAFyoH_Xgi... to 7Lj4znnTYPyECoKnk...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4472c5f6d682d34139d3756cd6e8b318db8b6283" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4472c5f
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5cf4af13e87210be9cce59307bb746c62c7c0938" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5cf4af1
+        </a>
+        <span class="ml-3 line-through">Roll ANGLE from 2fdb65b0372b to b81797b082d5 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/23c08d07f72d4fb4c852195a0d685a3f17d59753" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          23c08d0
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from el3WmkFVnPRTqDW_o... to RqibbZDHqX9Sx1c_m...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/6414221cbb952a3b03accea81fa223c617e714fe" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          6414221
+        </a>
+        <span class="ml-3 ">Move PrePrefetchServiceCore to its own files</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/894a756cbb7a7342114569e8df2e0883e4c4b2f7" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          894a756
+        </a>
+        <span class="ml-3 line-through">Roll Chromium Variations from i6G0PnCpTNtLb5_S4... to L6hIAByxWXsZzJmTr...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/cc1e43c1a978b0442c5cc6810a3eb54f92a00aa4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          cc1e43c
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from GIwuF_wjCP4WpZyDt... to 6Ly1MDWD17JUGRlDg...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f0ae1dae584349f3f41f7abca9145e6d49f9832e" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f0ae1da
+        </a>
+        <span class="ml-3 line-through">Roll Projector App from YGY8S_afo3zwCuYGV... to Dv7vOX7neDEpypAMP...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/57cb6163d035d47176a318819b9d2c12fa126218" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          57cb616
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from gz9Y2yN29YtizaKJH... to el3WmkFVnPRTqDW_o...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d88b4843cd7113ee769a6b39bee662d610ceaec0" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d88b484
+        </a>
+        <span class="ml-3 line-through">Roll DevTools Frontend from 9df9b180d32c to e714b6fd547c (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d37a794fb3fc8544e588f8432d13200c9ffde685" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d37a794
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b8fdfb310ff042b18ba2082af416a38ef4e7820b" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b8fdfb3
+        </a>
+        <span class="ml-3 line-through">Roll Boca App from a02SqQ8HH9R9HqQXa... to lk-HDVjA7tHpRAo28...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/42ce027e4baef7b1af96dcf810042cb0fd2103b6" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          42ce027
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from a29d949ee253 to 8eef42fbc579 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/5fc0993ecd8efbd33195274f2a9321748602c88e" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          5fc0993
+        </a>
+        <span class="ml-3 ">[Isolated Mode] Fix AshAttestationServiceImpl crash in Isolated Mode</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/377c55ee8990d07399b973b1c9315a1874fec35e" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          377c55e
+        </a>
+        <span class="ml-3 ">Enforce two-phase read contract in core/fetch BytesConsumers</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/de37d2d5930aff24caa18690e8587ba06a993212" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          de37d2d
+        </a>
+        <span class="ml-3 ">[APC] Fill password fields across multiple and unowned forms</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/04c086ffb359bf309db3262b33070a741ae14f6f" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          04c086f
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from DyjrqXUfX8vyqPbmm... to gz9Y2yN29YtizaKJH...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/139648fba8d5057bc57f51dad1e0cc8bdbc5dca8" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          139648f
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from vSXtyAqzyU8-Mc6t_... to GIwuF_wjCP4WpZyDt...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5a5d3ee08722315af91a105e8b079a1dfece9365" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5a5d3ee
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 Orderfile from k5jORWqvYOjhRhz-w... to pU-WqX3L1IiCGBSS-...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/01c50f9d4095f253f22cd4a799d61a93f06ee3de" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          01c50f9
+        </a>
+        <span class="ml-3 ">🌺 Suppress flaky webdriver set_window_rect/user_prompts.py on Linux Debug</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4997acd7222c942d24663276169c7e463aaec652" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4997acd
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7c5f4d8bc08c94db4036516ffe958a238b3ff738" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7c5f4d8
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/fe854492e169fc2ebaeea5435c3ed5deb870cddb" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          fe85449
+        </a>
+        <span class="ml-3 line-through">Roll chromium/web-tests from 7c6c3c3f087b to 85221527632d (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/ab1ca6474ca4215b3dbb01d729ed48284e22bce4" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          ab1ca64
+        </a>
+        <span class="ml-3 ">Fold OnLoadedServerPredictionsImpl() into OnFieldTypesDeterminedImpl()</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/a131a57b7e27d9da296960628db7baf6c3589d33" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          a131a57
+        </a>
+        <span class="ml-3 ">Introduce AutofillManager::OnFieldTypesDeterminedImpl() for WebView</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/55833b06a66346afaf15760893de933c1f423851" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          55833b0
+        </a>
+        <span class="ml-3 ">Route Autofill AI model predictions through OnFieldTypesDetermined()</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/09a38e48afc7e3a8ebcbaaa765e56559de98ce76" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          09a38e4
+        </a>
+        <span class="ml-3 ">Move Autofill AI model prediction handling to AutofillManager</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ad0f8e69513c807bb0430e2fa9d68648e2886b94" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ad0f8e6
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM Orderfile from vQlGdZVUW-t5LVA9R... to Kqcy1VNvYfIjFSRV-...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7ed570d96c1a90847a64d1161351ce4ebf692bbb" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7ed570d
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/92a86dc4a4533340b09f9fa3c573b5be871005fc" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          92a86dc
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from Q_ICqT3BdF1TvTlDe... to DyjrqXUfX8vyqPbmm...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/cd35ab00c593fc8a06ea2e7044bde35cab3cd60c" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          cd35ab0
+        </a>
+        <span class="ml-3 line-through">Roll androidx from PPYy9X1V46eJW__5F... to pw7cLCWwaXEzQ7sQp...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f7dde7789b59040c8cc5c3d74296d5e6ad8459d5" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f7dde77
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win ARM64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/875bf39045d42b2b9bfff6670675074f0306c99a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          875bf39
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/8ae451c394f2dd4d17d0a5f8709a0009f398c264" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          8ae451c
+        </a>
+        <span class="ml-3 line-through">Roll libc++ from 3630ae896fda to 94b3fb7cac4a (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6800a783c07c5ab36087897aa5dbbdb6957e2a10" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6800a78
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from FZcDFaEAQUBCMg6EG... to vSXtyAqzyU8-Mc6t_...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2d5166a0a7f8b9d171128ee06aec53b9a888d6bc" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2d5166a
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/631fe8986295fc237e14c4a7995d88ba409a3240" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          631fe89
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from p8nfGj9zW7PLdesB_... to Q_ICqT3BdF1TvTlDe...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5cefd6a38ebd08ccee9e7fde7ee900e9722a5b77" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5cefd6a
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Linux ARM from f344ac755179 to f98fd37411f2</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4b0844bfc6f12cc3080ed0f33062948408e58ac8" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4b0844b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from DHn7c1taNEAvdpIny... to FZcDFaEAQUBCMg6EG...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5f97b33756ed93f5aaf64e700e3c0edd387af8c3" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5f97b33
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from 5YKZQg5EG99OqtuM9... to p8nfGj9zW7PLdesB_...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/7f2758b821af5e088743f42b1d619e2f3f24acdd" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          7f2758b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from 5igjEtjYngK38tMQT... to DHn7c1taNEAvdpIny...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d359e9191e39b32edf08bb7d374f942965cfb17a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d359e91
+        </a>
+        <span class="ml-3 line-through">chromeos/CHROMEOS_LKGM: Automatic uprev to 16902.0.0-1081997.</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/98b436026135bfc13934b9d8fdcc78ca35675201" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          98b4360
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Mac ARM64 from f344ac755179 to f98fd37411f2</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4fc9358c3edadc92e2e376987a48840c51e9f420" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4fc9358
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Linux ARM64 from f344ac755179 to f98fd37411f2</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/e4a5032f125eb3aa81eea35c7a25e2a538de0917" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          e4a5032
+        </a>
+        <span class="ml-3 ">page_action: Pass ui::ColorId directly in AnchoredMessageBubbleView</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/a9499715ac4e4419c303961bebe781517f80daca" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          a949971
+        </a>
+        <span class="ml-3 ">bookmarks: Remove redundant OnThemeChanged() from SavedTabGroupButton</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/ad6a83354fe60ab435b09366431d756faed1a9b1" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          ad6a833
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5f102ee3c58603341ccaf6f4e17591d92e26f966" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5f102ee
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from Qhs7Rbqaywa7SSnlT... to 5YKZQg5EG99OqtuM9...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4c0a36c088bd6dd1ab148fa3637795f229f63df3" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4c0a36c
+        </a>
+        <span class="ml-3 line-through">Roll DevTools Frontend from 2e87910b8fe2 to 9df9b180d32c (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/38c1d8a2dfbab0549fbf63c2158c2d17d1539d13" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          38c1d8a
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from pnKKpf8vldYInrXtd... to 5igjEtjYngK38tMQT...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/39f9b43fd858e83300be4ac8b6ab05b60ce26a94" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          39f9b43
+        </a>
+        <span class="ml-3 ">performance_controls: Pass ColorId in PerformanceInterventionButton</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/4a40edcd3a45fbb768a2b22a1c1dc75e3bde60fd" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          4a40edc
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/3f6a736f09760788432efbd83930eb91e68251d4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          3f6a736
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from 672cc67cbae2 to a29d949ee253 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/050ae73216a1dd535837758d7766b48fa077ac4b" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          050ae73
+        </a>
+        <span class="ml-3 ">[PM] Merge SiteDataCacheInspector into SiteDataCache</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/05364396ca951d53f9add5c7b901098ccb62bd3b" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          0536439
+        </a>
+        <span class="ml-3 line-through">Roll federated-compute from b72c315ebd32 to 7ca6978e4d08 (31 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/b38c530fe0aff56dd3ddab77e5a5e6c67b62e0de" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          b38c530
+        </a>
+        <span class="ml-3 ">Validate XMLHttpRequest and EventSource state after synchronous events</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/9bf6b9a7f0644264c9fdaa04b440cae445b24b1a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          9bf6b9a
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win ARM64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6aee298618675d16217ab67751001041c1543ef8" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6aee298
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from 3qmnuDP2Hf398y8ou... to Qhs7Rbqaywa7SSnlT...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/0e5aeeb538550dedf1d2b66daba47d6bccbf3eee" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          0e5aeeb
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from 33kS9VAI2VuhdBA4M... to pnKKpf8vldYInrXtd...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/30a0f3260db34fa01dcfde074e6d71366291e6d0" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          30a0f32
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Win from 7ab5ee350f74 to f98fd37411f2</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/9534c58243d19da0693cb33e13bf194804ccfce4" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          9534c58
+        </a>
+        <span class="ml-3 ">Prefetch: Support custom loader timeout for prefetch ahead of imminent navigation</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/3d389d09ba44087686770c8d36d32ed5191282fa" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          3d389d0
+        </a>
+        <span class="ml-3 ">Prefetch: Add BlockUntilHeadDuration2 and dual-log legacy</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d33891e126d23f3f34c215b422049af83168e193" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d33891e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e7246137a713eec62b650d5c5a65ca7a455d7474" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e724613
+        </a>
+        <span class="ml-3 line-through">Updating trunk VERSION from 8189.0 to 8190.0</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/a3ac01ea88baf9b4fabf568b27fb9ad82a80030c" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          a3ac01e
+        </a>
+        <span class="ml-3 ">[Refactor][A11y] Rename KNOWN_SCREEN_READER_SERVICE_IDS</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/489500e7284275fc5f7ebcbc3a7456f204329cc9" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          489500e
+        </a>
+        <span class="ml-3 ">🌺 Suppress flaky webdriver key_events.py on Linux Debug</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6683b897ceabebc6e96e4bb9f35272e8a35bd24d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6683b89
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from GIanPn1xWlBsC8BHX... to 33kS9VAI2VuhdBA4M...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/afa9f0f91bd7b9d1a773065176a79fc175431fa4" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          afa9f0f
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 Orderfile from W9nmKAW8dVi9INXIt... to k5jORWqvYOjhRhz-w...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/c28b3b38786023a2afb6d8743fd9de0f46b83779" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          c28b3b3
+        </a>
+        <span class="ml-3 line-through">chromeos/CHROMEOS_LKGM: Automatic uprev to 16902.0.0-1081992.</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/a42345458929aaf6062bba09547d081efdbe7265" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          a423454
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/c1b1e6ccdc6f4abc8d1c7da73ab4c94459fe6949" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          c1b1e6c
+        </a>
+        <span class="ml-3 line-through">Roll eigen from 685c665bea73 to 811a18cca6d2 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/3bd7fe5783578d6186fda8b52b419afb6c84359d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          3bd7fe5
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from 02F5Y9yJOBN-erRjn... to 3qmnuDP2Hf398y8ou...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e55eaac9f628a0d809d23cb9501bb4aeada20e02" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e55eaac
+        </a>
+        <span class="ml-3 line-through">Roll Open Screen from 96495faa8730 to 7642acff5a52 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/45a0119c0d63a53f371a57623aecb12a11396d0b" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          45a0119
+        </a>
+        <span class="ml-3 line-through">Roll WebRTC from 0cd9bf6f9b98 to ebfaa7178364 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/731fa51dac6814748b0943d8e4a61698fbe099c5" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          731fa51
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/82d049ed0b7fad1d0f1b20b507153380fa8bccbf" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          82d049e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from baw0z4FlBhJ6P9sMj... to GIanPn1xWlBsC8BHX...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/c2f856458a9ec1561a4d3865da82d112c94d9c08" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          c2f8564
+        </a>
+        <span class="ml-3 ">[Omnibox] Lazily create IconLabelBubbleView separator layer</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/4de1f61fb16e483a35f6f5c6e72a32eb50ddd65f" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          4de1f61
+        </a>
+        <span class="ml-3 ">[mac] Fix long-press-for-definition popup in iframes on retina screens</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/dcba5b9cb9856335edc9cedc180a5f95e8f7d25f" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          dcba5b9
+        </a>
+        <span class="ml-3 ">Replace Debug build with V8 DCHECK build in security-for-agents</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/9cd81ead6728963ea816c6027bf0804375c01817" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          9cd81ea
+        </a>
+        <span class="ml-3 ">Simplify kFieldNumberToType with MakeFixedFlatMap</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/236672b463658e1135fb614b0f33413412bbe802" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          236672b
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM Orderfile from yZxMzts29qE8cS3nt... to vQlGdZVUW-t5LVA9R...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/2cfa704a3a35197acf593ffbc7fd054ac2f23339" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          2cfa704
+        </a>
+        <span class="ml-3 ">Linux wrapper: Drop `exec -a "$0"` to avoid chaining `cat` on restart</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/54d6157bf8712af52466deda4847428c6ea7a62d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          54d6157
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac Arm PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/41add1e1c23f670744cba5b35cc8fce5bbb0486e" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          41add1e
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e53390b4c7ecf1e44a2f0ff5730846d6e5f38a72" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e53390b
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win64 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/a11ba4c3cffaa8edbe73db024ff600e87a3bbeae" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          a11ba4c
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto Trace Processor Linux from 7ab5ee350f74 to f98fd37411f2</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/4ea2b624ed0c500ec2f23ff17203dff91ad8faa2" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          4ea2b62
+        </a>
+        <span class="ml-3 ">[PM] Delete unused site data test support</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/b7c98d22c9575fb2d3ced2ff5000c000df4d8f20" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          b7c98d2
+        </a>
+        <span class="ml-3 line-through">Roll eigen from 24acace64959 to 685c665bea73 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/d839d020565791d17e4b90fae16e908dca78daba" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          d839d02
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from AQVViLb8eTAo6MKo9... to 02F5Y9yJOBN-erRjn...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/56c37511113e0ba34975c060596377a1b22eb245" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          56c3751
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from DTX8jONy9sxDoOiS0... to baw0z4FlBhJ6P9sMj...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/889fc4091a2438c9dcf9a79bb9dda241aba672ab" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          889fc40
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Mac PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/327cfc06e04e9b3c02b9e9dd05a47171a0480fb5" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          327cfc0
+        </a>
+        <span class="ml-3 line-through">chromeos/CHROMEOS_LKGM: Automatic uprev to 16902.0.0-1081991.</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/87db3c54df62b3a789214565d723808d7a2e4992" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          87db3c5
+        </a>
+        <span class="ml-3 ">[iOS] Update zero-state detent height on keyboard dismiss</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/837259d9c49226ee4c5b4508e303f384bd7a488a" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          837259d
+        </a>
+        <span class="ml-3 line-through">Roll Perfetto from 7ab5ee350f74 to f98fd37411f2 (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/87d4173ffc4777681fce89a36e351fc45c5964a6" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          87d4173
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f12e829212a5c0b8da8fc9208070091e5d194112" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f12e829
+        </a>
+        <span class="ml-3 line-through">Roll V8 from 8d6e9cb4d137 to 3cf8db6cd03f (4 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/f333cd12d51947fa7ef670106b5834290c2fe43d" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          f333cd1
+        </a>
+        <span class="ml-3 line-through">Roll clank/internal/apps from 067338c7b67b to 672cc67cbae2 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/09407d20e3a83998124435867a34fafe1eed157b" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          09407d2
+        </a>
+        <span class="ml-3 ">[v8] Add V8ShrinkStringTable fieldtrial and WebView flag</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/0cbd0233037540bdcadc372e7a0278a973c2117e" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          0cbd023
+        </a>
+        <span class="ml-3 line-through">Roll ChromeOS Arm AFDO profile from 160-8169.0-1795404614-benchmark-160.0.8185.0_pre1754815-r1 to 160-8169.0-1795404614-benchmark-160.0.8186.0_pre1755623-r1</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/e209e2a29cbf2fb99f8aad1a95fb2d4aebd02285" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          e209e2a
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from XshUTUK6-ZV6jETno... to DTX8jONy9sxDoOiS0...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/c7760d2beffd94d68f8eb6e684fffbe235eac8aa" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          c7760d2
+        </a>
+        <span class="ml-3 line-through">Roll WebView ARM64 Orderfile from 9yI8UG8iHae0S7fC9... to AQVViLb8eTAo6MKo9...</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/2b048315b18071690a3ef2acac70d582bd37f934" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          2b04831
+        </a>
+        <span class="ml-3 line-through">Roll ANGLE from 6d3ed8b68d10 to 2fdb65b0372b (2 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/ad59a4682dda40cd084e7c5d1b63d986fe2047d6" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          ad59a46
+        </a>
+        <span class="ml-3 ">🌺 Disable GWSAbandonedPageLoadMetricsObserverBrowserTest.SearchTabHiddenMultipleTimes on Win</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/6de77d4dca860a6fdd477282fe577e77d878280e" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          6de77d4
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Win32 PGO Profile</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/aebaaa03507f9b3242047ad6fb9099d6f6a24c34" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          aebaaa0
+        </a>
+        <span class="ml-3 ">Prerender: Start pending prerenders asynchronously on visibility change</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/1f9ba907b65d348e2aab7fdc079b4ffe7e491120" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          1f9ba90
+        </a>
+        <span class="ml-3 ">Updating XTBs based on .GRDs from branch main</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/5ffe55be9adfcf342ad4956787065761f468239c" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          5ffe55b
+        </a>
+        <span class="ml-3 line-through">Roll src-internal from 00bf946c9ced to 525e53999bc3 (1 revision)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/47e15dfa2818799df1b9cab368037710c5abfc65" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          47e15df
+        </a>
+        <span class="ml-3 line-through">Roll V8 from 257c585dfae6 to 8d6e9cb4d137 (59 revisions)</span>
+      </li>
+    
+      <li class="flex items-baseline text-gray-500">
+        <a href="https://github.com/chromium/chromium/commit/fb80b4ed77a94f36897335be3e11c10f10cb07fe" target="_blank" rel="noopener noreferrer" class="hover:underline text-gray-600">
+          fb80b4e
+        </a>
+        <span class="ml-3 line-through">Roll Chrome Android ARM64 Orderfile from QgbdFPlgk3FhCCywT... to XshUTUK6-ZV6jETno...</span>
+      </li>
+    
+      <li class="flex items-baseline ">
+        <a href="https://github.com/chromium/chromium/commit/ad217e4ded08b22585fc9b2c7c3e4f9843d11ccf" target="_blank" rel="noopener noreferrer" class="hover:underline text-sky-500">
+          ad217e4
+        </a>
+        <span class="ml-3 ">🌺 Disable GWSAbandonedPageLoadMetricsObserverBrowserTest.NonSRPRedirectToSRP_Hidden on Win</span>
+      </li>
+    </ul>
+          </details>
+        </div>
+      </div>
+       <div class="mt-8 text-center">
+        <a href="./index.html" class="text-sky-500 hover:text-sky-300">&larr; Back to all summaries</a>
+      </div>
+    </main>
+    <script>
+      // Remember the last read summary date (only ever moves forward to newer dates)
+      try {
+        const storedLastRead = localStorage.getItem('digest-last-read-date');
+        if (!storedLastRead || storedLastRead < '2026-11-28') {
+          localStorage.setItem('digest-last-read-date', '2026-11-28');
+        }
+      } catch (err) {}
+
+      function copyUpdateLink(anchorId) {
+        const url = window.location.origin + window.location.pathname + '#' + anchorId;
+        navigator.clipboard.writeText(url).then(() => {
+          // Show temporary feedback
+          const element = document.getElementById(anchorId);
+          if (element) {
+            element.style.backgroundColor = 'rgba(14, 165, 233, 0.1)';
+            setTimeout(() => {
+              element.style.backgroundColor = '';
+            }, 500);
+          }
+        });
+      }
+      
+      // Scroll to anchor if present in URL
+      if (window.location.hash) {
+        setTimeout(() => {
+          const element = document.getElementById(window.location.hash.substring(1));
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            element.style.backgroundColor = 'rgba(14, 165, 233, 0.1)';
+          }
+        }, 100);
+      }
+    </script>
+</body>
+</html>
