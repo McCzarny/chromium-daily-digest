@@ -27,7 +27,7 @@ function getAi(): GoogleGenAI {
   return ai;
 }
 
-const model = "gemini-3.7-flash";
+const model = "gemini-4-hydrogen";
 const backupModel = "gemini-3.5-flash-lite";
 
 // Retry configuration
