@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FailoverPlatformAdapter, PlatformAdapter } from './llmService.ts';
+import { executeToolCalls, FailoverPlatformAdapter, PlatformAdapter } from './llmService.ts';
 import { GeminiAdapter } from './geminiService.ts';
 
 class TestAdapter implements PlatformAdapter {
@@ -97,4 +97,40 @@ test('Gemini can restore assistant and tool turns from another provider', () => 
   assert.equal(messages[1].parts[0].text, 'Found a relevant change.');
   assert.equal(messages[2].parts[0].functionCall.name, 'get_commit_details');
   assert.equal(messages[3].parts[0].functionResponse.name, 'get_commit_details');
+});
+
+test('commit details tool reports nonexistent SHAs alongside successful results', async (t) => {
+  const missingSha = '3cd851c50c230427039cb71d67e07ddba5ee54789';
+  const validSha = 'a'.repeat(40);
+  t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.endsWith(missingSha)) {
+      return new Response(JSON.stringify({ message: `No commit found for SHA: ${missingSha}` }), {
+        status: 422,
+      });
+    }
+
+    return new Response(JSON.stringify({
+      sha: validSha,
+      commit: {
+        author: { name: 'Author', email: null, date: '2026-01-01T00:00:00Z' },
+        committer: { name: 'Committer', email: null, date: '2026-01-01T00:00:00Z' },
+        message: 'A valid change',
+        tree: { sha: 'b'.repeat(40) },
+      },
+      parents: [],
+      files: [],
+      stats: { additions: 0, deletions: 0, total: 0 },
+    }));
+  });
+
+  const [response] = await executeToolCalls([{
+    id: 'tool-1',
+    name: 'get_commit_details',
+    arguments: JSON.stringify({ commit_hashes: [missingSha, validSha] }),
+  }]);
+
+  const result = JSON.parse(response.slice(response.indexOf('\n') + 1));
+  assert.deepEqual(result.not_found, [missingSha]);
+  assert.deepEqual(result.commits.map((commit: { commit: string }) => commit.commit), [validSha]);
 });

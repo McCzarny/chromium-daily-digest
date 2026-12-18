@@ -1102,10 +1102,10 @@ export async function executeToolCalls(toolCalls: ToolCall[]): Promise<string[]>
         console.log(`    Fetching details for ${commitHashes.length} commit(s)...`);
 
         const details = await fetchMultipleCommitDetails(commitHashes, SECRET_GITHUB_TOKEN);
-        console.log(`    ✓ Successfully fetched ${details.length} commit detail(s)`);
+        console.log(`    ✓ Successfully fetched ${details.commits.length} commit detail(s)`);
 
         const toolResponse = {
-          commits: details.map(d => ({
+          commits: details.commits.map(d => ({
             commit: d.commit,
             message: d.message,
             author: d.author,
@@ -1121,6 +1121,7 @@ export async function executeToolCalls(toolCalls: ToolCall[]): Promise<string[]>
               patch: (f.additions + f.deletions < 50) ? f.patch : undefined,
             })),
           })),
+          not_found: details.notFound,
         };
 
         responses.push(`Tool call result for ${toolCall.name}:\n${JSON.stringify(toolResponse, null, 2)}`);

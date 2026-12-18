@@ -21,6 +21,31 @@ interface GitHubDetailedCommit {
   };
 }
 
+export interface CommitDetail {
+  commit: string;
+  message: string;
+  author: string;
+  date: string;
+  filesChanged: number;
+  additions: number;
+  deletions: number;
+  files: Array<{
+    filename: string;
+    status: string;
+    additions: number;
+    deletions: number;
+    changes: number;
+    patch?: string;
+  }>;
+}
+
+export class CommitNotFoundError extends Error {
+  constructor(readonly commitHash: string) {
+    super(`No commit found for SHA: ${commitHash}`);
+    this.name = 'CommitNotFoundError';
+  }
+}
+
 /**
  * A utility to fetch with a simple retry mechanism for rate limiting.
  */
@@ -57,33 +82,28 @@ async function fetchWithRetry(url: string, token?: string, retries = MAX_RETRIES
  * @param githubToken - Optional GitHub personal access token
  * @returns Detailed commit information including file changes, additions, deletions, and patches
  */
-export async function fetchCommitDetail(commitHash: string, githubToken?: string): Promise<{
-  commit: string;
-  message: string;
-  author: string;
-  date: string;
-  filesChanged: number;
-  additions: number;
-  deletions: number;
-  files: Array<{
-    filename: string;
-    status: string;
-    additions: number;
-    deletions: number;
-    changes: number;
-    patch?: string;
-  }>;
-}> {
+export async function fetchCommitDetail(commitHash: string, githubToken?: string): Promise<CommitDetail> {
   try {
     const url = `${API_BASE_URL}/${commitHash}`;
     const response = await fetchWithRetry(url, githubToken);
     
     if (!response.ok) {
       let errorMsg = `Failed to fetch details for commit ${commitHash}. Status: ${response.status}`;
+      const responseBody = await response.text();
+      let bodyMessage: string | undefined;
       try {
-        const body = await response.json();
-        errorMsg += ` - ${body.message || 'No additional details.'}`;
-      } catch (e) {}
+        bodyMessage = JSON.parse(responseBody).message;
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) {
+          throw error;
+        }
+      }
+
+      if (response.status === 422 && bodyMessage === `No commit found for SHA: ${commitHash}`) {
+        throw new CommitNotFoundError(commitHash);
+      }
+
+      errorMsg += ` - ${bodyMessage || responseBody || 'No additional details.'}`;
       throw new Error(errorMsg);
     }
     
@@ -107,7 +127,9 @@ export async function fetchCommitDetail(commitHash: string, githubToken?: string
       })),
     };
   } catch (error) {
-    console.error(`Error fetching commit detail for ${commitHash}:`, error);
+    if (!(error instanceof CommitNotFoundError)) {
+      console.error(`Error fetching commit detail for ${commitHash}:`, error);
+    }
     throw error;
   }
 }
@@ -119,33 +141,29 @@ export async function fetchCommitDetail(commitHash: string, githubToken?: string
 export async function fetchMultipleCommitDetails(
   commitHashes: string[],
   githubToken?: string
-): Promise<Array<{
-  commit: string;
-  message: string;
-  author: string;
-  date: string;
-  filesChanged: number;
-  additions: number;
-  deletions: number;
-  files: Array<{
-    filename: string;
-    status: string;
-    additions: number;
-    deletions: number;
-    changes: number;
-    patch?: string;
-  }>;
-}>> {
+): Promise<{ commits: CommitDetail[]; notFound: string[] }> {
   // Limit to 5 concurrent requests to avoid rate limiting
   const BATCH_SIZE = 5;
-  const results = [];
+  const commits: CommitDetail[] = [];
+  const notFound: string[] = [];
   
   for (let i = 0; i < commitHashes.length; i += BATCH_SIZE) {
     const batch = commitHashes.slice(i, i + BATCH_SIZE);
     const batchResults = await Promise.all(
-      batch.map(hash => fetchCommitDetail(hash, githubToken))
+      batch.map(hash => fetchCommitDetail(hash, githubToken).then(
+        commit => ({ status: 'fulfilled' as const, commit }),
+        reason => ({ status: 'rejected' as const, reason })
+      ))
     );
-    results.push(...batchResults);
+    for (const result of batchResults) {
+      if (result.status === 'fulfilled') {
+        commits.push(result.commit);
+      } else if (result.reason instanceof CommitNotFoundError) {
+        notFound.push(result.reason.commitHash);
+      } else {
+        throw result.reason;
+      }
+    }
     
     // Small delay between batches
     if (i + BATCH_SIZE < commitHashes.length) {
@@ -153,7 +171,7 @@ export async function fetchMultipleCommitDetails(
     }
   }
   
-  const resultSize = JSON.stringify(results).length;
-  console.log(`Fetched details for ${results.length} commits (total size: ${resultSize} characters)`);
-  return results;
+  const resultSize = JSON.stringify(commits).length;
+  console.log(`Fetched details for ${commits.length} commits (total size: ${resultSize} characters)`);
+  return { commits, notFound };
 }

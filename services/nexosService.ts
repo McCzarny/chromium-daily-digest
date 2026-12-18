@@ -67,7 +67,7 @@ const getCommitDetailsTool: NexosTool = {
   type: "function",
   function: {
     name: "get_commit_details",
-    description: "Fetches detailed information about specific commits including file changes, diffs, and statistics. Use this when you need more context about what actually changed in a commit beyond just the commit message. You can request details for multiple commits at once.",
+    description: "Fetches detailed information about specific commits including file changes, diffs, and statistics. Use this when you need more context about what actually changed in a commit beyond just the commit message. You can request details for multiple commits at once. The result lists nonexistent commit SHAs in not_found; do not retry or cite those SHAs.",
     parameters: {
       type: "object",
       properties: {

@@ -7,6 +7,7 @@
 # Example with relative start: ./scripts/generate-missing-dailies.sh -5
 # Example with max-days: ./scripts/generate-missing-dailies.sh --max-days 30
 # If no dates provided, defaults to finding the earliest and latest dates
+# At the confirmation prompt, choose y for both configurations, d for default only, or o for on-top-of-chromium only
 
 set -e  # Exit on error
 
@@ -213,11 +214,38 @@ echo "==================================================="
 echo -e "${YELLOW}Total missing summaries: $TOTAL_MISSING${NC}"
 echo "==================================================="
 echo ""
-read -p "Do you want to generate the missing summaries? (y/N) " -n 1 -r
+read -p "Generate summaries? (y=both, d=default only, o=on-top-of-chromium only, N=cancel) " -n 1 -r
 echo ""
 
-if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo "Cancelled."
+GENERATE_DEFAULT=false
+GENERATE_ONTOP=false
+case "$REPLY" in
+    [Yy])
+        GENERATE_DEFAULT=true
+        GENERATE_ONTOP=true
+        ;;
+    [Dd])
+        GENERATE_DEFAULT=true
+        ;;
+    [Oo])
+        GENERATE_ONTOP=true
+        ;;
+    *)
+        echo "Cancelled."
+        exit 0
+        ;;
+esac
+
+TOTAL_SELECTED=0
+if [[ "$GENERATE_DEFAULT" == true ]]; then
+    TOTAL_SELECTED=$((TOTAL_SELECTED + ${#MISSING_DEFAULT[@]}))
+fi
+if [[ "$GENERATE_ONTOP" == true ]]; then
+    TOTAL_SELECTED=$((TOTAL_SELECTED + ${#MISSING_ONTOP[@]}))
+fi
+
+if [[ $TOTAL_SELECTED -eq 0 ]]; then
+    echo -e "${GREEN}No missing summaries in the selected configuration(s).${NC}"
     exit 0
 fi
 
@@ -227,27 +255,31 @@ echo "Generating missing summaries..."
 echo "==================================================="
 echo ""
 
-# Generate missing default summaries
-for date in "${MISSING_DEFAULT[@]}"; do
-    echo -e "${YELLOW}Generating default summary for $date...${NC}"
-    if source .env.local && npm run generate-page -- "$date" main; then
-        echo -e "${GREEN}✓ Generated default summary for $date${NC}"
-    else
-        echo -e "${RED}✗ Failed to generate default summary for $date${NC}"
-    fi
-    echo ""
-done
+if [[ "$GENERATE_DEFAULT" == true ]]; then
+    # Generate missing default summaries
+    for date in "${MISSING_DEFAULT[@]}"; do
+        echo -e "${YELLOW}Generating default summary for $date...${NC}"
+        if source .env.local && npm run generate-page -- "$date" main; then
+            echo -e "${GREEN}✓ Generated default summary for $date${NC}"
+        else
+            echo -e "${RED}✗ Failed to generate default summary for $date${NC}"
+        fi
+        echo ""
+    done
+fi
 
-# Generate missing on-top-of-chromium summaries
-for date in "${MISSING_ONTOP[@]}"; do
-    echo -e "${YELLOW}Generating on-top-of-chromium summary for $date...${NC}"
-    if source .env.local && npm run generate-page -- "$date" main "$CONFIG_FILE"; then
-        echo -e "${GREEN}✓ Generated on-top-of-chromium summary for $date${NC}"
-    else
-        echo -e "${RED}✗ Failed to generate on-top-of-chromium summary for $date${NC}"
-    fi
-    echo ""
-done
+if [[ "$GENERATE_ONTOP" == true ]]; then
+    # Generate missing on-top-of-chromium summaries
+    for date in "${MISSING_ONTOP[@]}"; do
+        echo -e "${YELLOW}Generating on-top-of-chromium summary for $date...${NC}"
+        if source .env.local && npm run generate-page -- "$date" main "$CONFIG_FILE"; then
+            echo -e "${GREEN}✓ Generated on-top-of-chromium summary for $date${NC}"
+        else
+            echo -e "${RED}✗ Failed to generate on-top-of-chromium summary for $date${NC}"
+        fi
+        echo ""
+    done
+fi
 
 echo ""
 echo "==================================================="
